@@ -87,6 +87,17 @@ export default class MmuRecoverStateDialog extends Mixins(BaseMixin, MmuMixin) {
     localTool = TOOL_GATE_UNKNOWN
     localFilamentPos = FILAMENT_POS_UNKNOWN
 
+    get canSelectBypass() {
+        // Happy Hare v4 can select bypass on any unit
+        if (this.mmuMachine?.happy_hare_version) return true
+
+        for (let i = 0; i < this.mmuNumUnits; i++) {
+            if (this.getMmuMachineUnit(i)?.has_bypass) return true
+        }
+
+        return false
+    }
+
     get toolsList() {
         const tools = []
 
@@ -94,7 +105,7 @@ export default class MmuRecoverStateDialog extends Mixins(BaseMixin, MmuMixin) {
             tools.push({ text: `T${i}`, value: i })
         }
 
-        if (this.mmuHasBypass) {
+        if (this.canSelectBypass) {
             tools.push({ text: this.$t('Panels.MmuPanel.Bypass').toString(), value: TOOL_GATE_BYPASS })
         }
 
@@ -122,7 +133,7 @@ export default class MmuRecoverStateDialog extends Mixins(BaseMixin, MmuMixin) {
             list.push({ text: this.gateIndexText(gate), value: gate })
         }
 
-        if (this.mmuHasBypass) {
+        if (this.canSelectBypass) {
             list.push({ text: this.$t('Panels.MmuPanel.Bypass'), value: TOOL_GATE_BYPASS })
         }
 

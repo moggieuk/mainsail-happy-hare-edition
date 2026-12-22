@@ -75,7 +75,7 @@ export const ACTION_IDLE = 'Idle' satisfies MmuAction
 export const ACTION_LOADING = 'Loading' satisfies MmuAction
 export const ACTION_LOADING_EXTRUDER = 'Loading Ext' satisfies MmuAction
 export const ACTION_UNLOADING = 'Unloading' satisfies MmuAction
-export const ACTION_UNLOADING_EXTRUDER = 'Unloading Ext' satisfies MmuAction
+export const ACTION_UNLOADING_EXTRUDER = 'Exiting Ext' satisfies MmuAction
 export const ACTION_FORMING_TIP = 'Forming Tip' satisfies MmuAction
 export const ACTION_CUTTING_TIP = 'Cutting Tip' satisfies MmuAction
 export const ACTION_HEATING = 'Heating' satisfies MmuAction
@@ -172,10 +172,6 @@ export default class MmuMixin extends Mixins(BaseMixin) {
 
     get mmuTool() {
         return this.mmu?.tool ?? TOOL_GATE_UNKNOWN
-    }
-
-    get mmuHasBypass() {
-        return this.mmu?.has_bypass ?? false
     }
 
     get mmuFilamentPos() {
