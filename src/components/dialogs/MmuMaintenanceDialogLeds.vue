@@ -112,9 +112,7 @@ export default class MmuMaintenanceStateDialogLeds extends Mixins(BaseMixin, Mmu
     }
 
     get existsStatusLed() {
-        const pins = this.mmuSettings?.status_leds ?? ''
-
-        return pins !== ''
+        return this.ledsSetting('status_leds', '') !== ''
     }
 
     get statusEffect(): string {
