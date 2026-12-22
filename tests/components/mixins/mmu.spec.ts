@@ -9,6 +9,7 @@ import MmuMixin, {
     SENSOR_SHARED_EXIT,
     TOOL_GATE_BYPASS,
 } from '@/components/mixins/mmu'
+import { spool } from '../../store/server/spoolman/fixtures'
 
 const spools = [{ id: 5, filament: { color_hex: '0000FF' } }]
 
@@ -62,6 +63,11 @@ describe('MmuMixin bypass', () => {
             color: '00FF00',
             spoolId: 12,
             temperature: 240,
+            td: 1.5,
+            td1Color: null,
+            rfid: null,
+            remainingWeight: -1,
+            initialWeight: -1,
         })
         expect(mixin.getMmuGateStatus(TOOL_GATE_BYPASS)).toBe(GATE_AVAILABLE)
     })
@@ -81,6 +87,11 @@ describe('MmuMixin bypass', () => {
             color: null,
             spoolId: -1,
             temperature: -1,
+            td: null,
+            td1Color: null,
+            rfid: null,
+            remainingWeight: -1,
+            initialWeight: -1,
         })
         expect(mixin.getMmuGateStatus(TOOL_GATE_BYPASS)).toBe(GATE_EMPTY)
     })
@@ -116,6 +127,11 @@ describe('MmuMixin bypass', () => {
             color: 'FF0000',
             spoolId: 5,
             temperature: 210,
+            td: null,
+            td1Color: null,
+            rfid: null,
+            remainingWeight: -1,
+            initialWeight: -1,
         })
         expect(mixin.getMmuGateFilament(1).spoolId).toBe(-1)
         expect(mixin.getMmuGateStatus(1)).toBe(GATE_EMPTY)
@@ -320,5 +336,58 @@ describe('MmuMixin sync feedback', () => {
         ['Happy Hare v3 without buffer sensors', { sync_feedback_state: 'disabled', sensors: {} }, false],
     ])('detects the buffer of %s', (_, mmu, expected) => {
         expect(createMixin(mmu).hasSyncFeedback).toBe(expected)
+    })
+})
+
+const v4Gates = {
+    ...gates,
+    gate_vendor: ['Polymaker', ''],
+    gate_td: [1.8, null],
+    gate_td1_color: ['ff8800', ''],
+    gate_spool_rfid: ['04a1b2c3', ''],
+    gate_remaining_weight: [650, -1],
+    gate_initial_weight: [1000, -1],
+}
+
+describe('MmuMixin v4 gate metadata', () => {
+    it('reads vendor, TD, measured color, RFID and weights from the v4 gate map', () => {
+        const mixin = createMixin({ ...v4Gates, gate: 0 })
+
+        expect(mixin.getMmuGateFilament(0)).toMatchObject({
+            vendor: 'Polymaker',
+            td: 1.8,
+            td1Color: 'ff8800',
+            rfid: '04a1b2c3',
+            remainingWeight: 650,
+            initialWeight: 1000,
+        })
+        expect(mixin.getMmuGateFilament(1)).toMatchObject({
+            vendor: null,
+            td: null,
+            td1Color: null,
+            rfid: null,
+            remainingWeight: -1,
+            initialWeight: -1,
+        })
+    })
+})
+
+describe('MmuMixin gate weight', () => {
+    it('prefers the Spoolman spool', () => {
+        const mixin = createMixin({ ...v4Gates, gate: 0 })
+        const spoolmanSpool = spool(5, { remaining_weight: 200, initial_weight: 750 })
+
+        expect(mixin.getMmuGateWeight(0, spoolmanSpool)).toEqual({ remaining: 200, total: 750 })
+    })
+
+    it('falls back to the Happy Hare weights without a Spoolman spool', () => {
+        const mixin = createMixin({ ...v4Gates, gate: 0 })
+
+        expect(mixin.getMmuGateWeight(0, null)).toEqual({ remaining: 650, total: 1000 })
+    })
+
+    it('returns null for unknown weights and on Happy Hare v3', () => {
+        expect(createMixin({ ...v4Gates, gate: 0 }).getMmuGateWeight(1, null)).toBeNull()
+        expect(createMixin({ ...gates, gate: 0 }).getMmuGateWeight(0, null)).toBeNull()
     })
 })

@@ -90,6 +90,11 @@
                         ">
                         !
                     </text>
+                    <path
+                        v-if="hasRfid"
+                        :d="mdiNfcVariant"
+                        transform="translate(116,360) scale(3)"
+                        :fill="contrastColor" />
                     <use v-if="isEspoolerRewind" href="#espool" transform="translate(225,0) rotate(90) scale(2,2)" />
                     <use
                         v-if="isEspoolerAssist"
@@ -101,6 +106,10 @@
         <div class="spool-tooltip">
             <div v-if="tooltipTitle" class="d-block font-weight-bold">{{ tooltipTitle }}</div>
             <div>{{ tooltipText }}</div>
+            <div v-if="td1Color && status !== GATE_EMPTY" class="d-flex align-center">
+                <span>{{ $t('Panels.MmuPanel.ToolTip.MeasuredColor') }}: {{ td1Color }}</span>
+                <span class="spool-tooltip__swatch ml-1" :style="{ backgroundColor: td1Color }" />
+            </div>
         </div>
     </v-tooltip>
 </template>
@@ -112,10 +121,12 @@ import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { GATE_EMPTY, NO_FILAMENT_COLOR } from '@/components/mixins/mmu'
 import { filamentTextColor } from '@/plugins/helpers'
 import { SpoolmanSpool } from '@/types/spoolman'
+import { mdiNfcVariant } from '@mdi/js'
 
 @Component
 export default class MmuUnitGateSpool extends Mixins(BaseMixin, MmuMixin) {
     GATE_EMPTY = GATE_EMPTY
+    mdiNfcVariant = mdiNfcVariant
 
     @Prop({ default: '#AD8762' }) readonly spoolWheelColor!: string
     @Prop({ required: true }) readonly gateIndex!: number
@@ -144,14 +155,11 @@ export default class MmuUnitGateSpool extends Mixins(BaseMixin, MmuMixin) {
         if (this.status === GATE_EMPTY && !(this.showUnavailableSpoolColor && this.filamentColor !== NO_FILAMENT_COLOR))
             return 0
 
-        if (!this.spool || this.mmuSpoolmanSupport === 'off') return -1
+        const spool = this.mmuSpoolmanSupport === 'off' ? null : this.spool
+        const weight = this.getMmuGateWeight(this.gateIndex, spool)
+        if (!weight) return -1
 
-        // Pull live from spoolman and calculate percentage
-        const remaining = this.spool.remaining_weight ?? null
-        const total = this.spool.initial_weight ?? this.spool.filament?.weight ?? null
-        if (remaining === null || total === null) return -1
-
-        return Math.ceil(Math.max(0, Math.min(100, (remaining / total) * 100)))
+        return Math.ceil(Math.max(0, Math.min(100, (weight.remaining / weight.total) * 100)))
     }
 
     get spoolId() {
@@ -178,6 +186,20 @@ export default class MmuUnitGateSpool extends Mixins(BaseMixin, MmuMixin) {
 
     get filamentTemperature() {
         return this.gateFilament.temperature
+    }
+
+    get filamentVendor() {
+        return this.spool?.filament.vendor?.name || this.gateFilament.vendor
+    }
+
+    get td1Color() {
+        const color = this.gateFilament.td1Color
+
+        return color ? this.formColorString(color).substring(0, 7) : null
+    }
+
+    get hasRfid() {
+        return this.isNotEmpty && !!this.gateFilament.rfid
     }
 
     get filamentTransformScale1() {
@@ -246,12 +268,20 @@ export default class MmuUnitGateSpool extends Mixins(BaseMixin, MmuMixin) {
         }
         output.push(this.filamentMaterial + temperature)
 
+        if (this.filamentVendor) {
+            output.push(`${this.$t('Panels.MmuPanel.ToolTip.Vendor')}: ${this.filamentVendor}`)
+        }
+
         if (this.filamentColor !== NO_FILAMENT_COLOR) {
             let color = this.filamentColor.substring(0, 7)
             const alpha = this.filamentColor.length > 7 ? this.filamentColor.substring(7, 9) : 'FF'
             if (alpha.toUpperCase() !== 'FF') color += alpha
 
             output.push(`${this.$t('Panels.MmuPanel.ToolTip.Color')}: ${color}`)
+        }
+
+        if (this.gateFilament.td !== null) {
+            output.push(`${this.$t('Panels.MmuPanel.ToolTip.Td')}: ${this.gateFilament.td}`)
         }
 
         if (this.spoolId > 0) {
@@ -297,5 +327,13 @@ svg:hover {
     max-width: 180px;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.spool-tooltip__swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 2px;
 }
 </style>
