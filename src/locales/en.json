@@ -848,6 +848,7 @@
             "Guard": "Guard",
             "Headline": "Mmu",
             "Heater": "Heater",
+            "HomingTo": "Homing to {sensor}",
             "Hub": "Hub",
             "LargeFilamentStatus": "Large Filament Status",
             "MmuMaintenance": "MMU Maintenance",

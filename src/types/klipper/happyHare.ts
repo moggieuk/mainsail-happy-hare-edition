@@ -60,6 +60,7 @@ export interface MmuStatus {
     operation: string
     filament: string
     filament_position: number
+    filament_position_live?: number
     filament_pos: number
     filament_direction: MmuDirection
     pending_spool_id: number
@@ -102,6 +103,7 @@ export interface MmuStatus {
     filament_remaining_color?: string
     spoolman_support: 'off' | 'readonly' | 'push' | 'pull'
     bowden_progress: number
+    homing?: MmuHoming | null
     espooler_active: MmuEspoolerState
     drying_state: MmuDryingState[]
     sensors: {
@@ -149,6 +151,11 @@ export interface MmuMachineStatus {
     num_units: number
     happy_hare_version?: string
     [key: string]: number | string | MmuMachineUnit | undefined
+}
+
+export interface MmuHoming {
+    endstops: string[]
+    triggered: boolean
 }
 
 export interface MmuMachineUnit {
