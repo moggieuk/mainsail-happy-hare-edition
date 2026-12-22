@@ -134,6 +134,9 @@ export interface MmuStatus {
     } | null
     espooler?: MmuEspoolerState[]
     config_changes?: Record<string, Record<string, unknown>>
+    nfc?: MmuNfcStatus[]
+    td1?: MmuTd1State[]
+    gate_td1_color?: string[]
 }
 
 export type MmuServoState = 'Up' | 'Down' | 'Move' | 'Unknown'
@@ -145,6 +148,14 @@ export interface MmuSelectorStatus {
     servo?: MmuServoState
     grip?: MmuGripState
 }
+
+/** NFC readers of a unit, the per-gate readers keyed by gate */
+export interface MmuNfcStatus {
+    unit: string
+    gates: Record<number, { enabled: boolean }>
+}
+
+export type MmuTd1State = '' | 'enabled' | 'auto' | 'disabled'
 
 /** Status of the `mmu_machine` object, the units are available as `unit_<index>` */
 export interface MmuMachineStatus {
@@ -194,6 +205,7 @@ export interface MmuMachineUnit {
     environment_sensors?: string[]
     filament_heater?: string
     filament_heaters?: string[]
+    nfc_readers?: string[]
 }
 
 export type MmuDryingState = '' | 'active' | 'queued' | 'complete' | 'canceled' | 'cancelled'
