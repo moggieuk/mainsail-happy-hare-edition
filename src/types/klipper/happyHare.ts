@@ -17,7 +17,7 @@ export type MmuAction =
     | 'Loading'
     | 'Loading Ext'
     | 'Unloading'
-    | 'Unloading Ext'
+    | 'Exiting Ext'
     | 'Forming Tip'
     | 'Cutting Tip'
     | 'Heating'
@@ -26,6 +26,7 @@ export type MmuAction =
     | 'Selecting'
     | 'Cutting Filament'
     | 'Purging'
+    | 'Preload'
 
 export type MmuEspoolerState = 'rewind' | 'assist' | 'off'
 
@@ -44,9 +45,6 @@ export interface MmuStatus {
     enabled: boolean
     num_gates: number
     is_homed: boolean
-    is_locked: boolean
-    is_paused: boolean
-    is_in_print: boolean
     print_state: string
     unit: number
     tool: number
@@ -57,7 +55,6 @@ export interface MmuStatus {
     next_tool: number
     toolchange_purge_volume: number
     last_toolchange: string
-    runout: boolean
     operation: string
     filament: string
     filament_position: number
@@ -79,7 +76,6 @@ export interface MmuStatus {
     tool_speed_multipliers: number[]
     slicer_tool_map: MmuSlicerToolMap
     action: MmuAction
-    has_bypass: boolean
     sync_drive: boolean
     sync_feedback_bias_modelled: number
     sync_feedback_bias_raw: number
@@ -95,13 +91,13 @@ export interface MmuStatus {
         active: boolean
         enabled: boolean
     }
-    clog_detection: number
-    clog_detection_enabled: number
-    endless_spool: number
     endless_spool_enabled: number
     print_start_detection: number
     reason_for_pause: string
     extruder_filament_remaining: number
+    filament_cut_fragment?: number
+    filament_remaining?: number
+    filament_remaining_color?: string
     spoolman_support: 'off' | 'readonly' | 'push' | 'pull'
     bowden_progress: number
     espooler_active: MmuEspoolerState
@@ -146,7 +142,8 @@ export interface MmuSelectorStatus {
 /** Status of the `mmu_machine` object, the units are available as `unit_<index>` */
 export interface MmuMachineStatus {
     num_units: number
-    [key: string]: number | MmuMachineUnit
+    happy_hare_version?: string
+    [key: string]: number | string | MmuMachineUnit | undefined
 }
 
 export interface MmuMachineUnit {
