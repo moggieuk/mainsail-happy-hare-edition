@@ -115,8 +115,13 @@ export default class MmuMixin extends Mixins(BaseMixin) {
         return this.$store.state.printer.mmu_machine ?? undefined
     }
 
-    get mmuSettings() {
-        return this.$store.state.printer.configfile?.settings?.mmu ?? {}
+    get mmuSettings(): Record<string, unknown> {
+        const settings = this.$store.state.printer.configfile?.settings ?? {}
+        const changes = this.mmu?.config_changes ?? {}
+        const unitName = this.getMmuMachineUnit(Math.max(this.mmuUnit, 0))?.name ?? ''
+        const sections = ['mmu', 'mmu_parameters', `mmu_unit_parameters ${unitName}`.toLowerCase()]
+
+        return Object.assign({}, ...sections.map((section) => ({ ...settings[section], ...changes[section] })))
     }
 
     get mmuSoftwareVars(): Record<string, unknown> {
