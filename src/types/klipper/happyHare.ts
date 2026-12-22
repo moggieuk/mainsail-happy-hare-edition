@@ -152,7 +152,6 @@ export interface MmuStatus {
     config_changes?: Record<string, Record<string, unknown>>
     nfc?: MmuNfcStatus[]
     td1?: MmuTd1State[]
-    gate_td1_color?: string[]
 }
 
 export type MmuServoState = 'Up' | 'Down' | 'Move' | 'Unknown'
