@@ -22,6 +22,11 @@ export interface MmuGateFilament {
     color: string | null
     spoolId: number
     temperature: number
+    td: number | null
+    td1Color: string | null
+    rfid: string | null
+    remainingWeight: number
+    initialWeight: number
 }
 
 export interface MmuUnitGateContextMenuItem {
@@ -251,6 +256,11 @@ export default class MmuMixin extends Mixins(BaseMixin) {
                 color: filament?.color || null,
                 spoolId: spoolId > 0 ? spoolId : -1,
                 temperature: filament?.temperature || -1,
+                td: filament?.td ?? null,
+                td1Color: null,
+                rfid: null,
+                remainingWeight: -1,
+                initialWeight: -1,
             }
         }
 
@@ -259,10 +269,15 @@ export default class MmuMixin extends Mixins(BaseMixin) {
         return {
             name: this.mmu?.gate_filament_name?.[gateIndex] || null,
             material: this.mmu?.gate_material?.[gateIndex] || null,
-            vendor: null,
+            vendor: this.mmu?.gate_vendor?.[gateIndex] || null,
             color: this.mmu?.gate_color?.[gateIndex] || null,
             spoolId: spoolId > 0 ? spoolId : -1,
             temperature: this.mmu?.gate_temperature?.[gateIndex] || -1,
+            td: this.mmu?.gate_td?.[gateIndex] ?? null,
+            td1Color: this.mmu?.gate_td1_color?.[gateIndex] || null,
+            rfid: this.mmu?.gate_spool_rfid?.[gateIndex] || null,
+            remainingWeight: this.mmu?.gate_remaining_weight?.[gateIndex] ?? -1,
+            initialWeight: this.mmu?.gate_initial_weight?.[gateIndex] ?? -1,
         }
     }
 
@@ -277,6 +292,21 @@ export default class MmuMixin extends Mixins(BaseMixin) {
         const spool: SpoolmanSpool | null = this.$store.getters['server/spoolman/getSpool'](filament.spoolId)
 
         return spool?.filament?.color_hex || null
+    }
+
+    getMmuGateWeight(gateIndex: number, spool: SpoolmanSpool | null): { remaining: number; total: number } | null {
+        if (spool) {
+            const remaining = spool.remaining_weight ?? null
+            const total = spool.initial_weight ?? spool.filament?.weight ?? null
+            if (remaining === null || total === null) return null
+
+            return { remaining, total }
+        }
+
+        const filament = this.getMmuGateFilament(gateIndex)
+        if (filament.initialWeight <= 0 || filament.remainingWeight < 0) return null
+
+        return { remaining: filament.remainingWeight, total: filament.initialWeight }
     }
 
     /**
