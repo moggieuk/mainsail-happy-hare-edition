@@ -14,3 +14,4 @@ feat/mmu-gate-metadata
 feat/mmu-pause-flowguard
 feat/mmu-drying-fans-espooler
 feat/mmu-all-gate-sensors
+feat/mmu-vendor-logos
