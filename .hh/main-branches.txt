@@ -1,0 +1,16 @@
+# PR branches merged into `main` by .hh/rebuild-main.sh, in this order.
+# One branch name per line. Each branches from `develop` and is the head of one
+# upstream PR. Remove a line once its PR has merged upstream (the change then
+# arrives through develop), and delete the branch.
+fix/mmu-v4-config-sections
+fix/mmu-v4-selector-drying
+refactor/mmu-drop-deprecated-vars
+fix/mmu-v4-sensor-names
+fix/mmu-v4-encoder-display
+feat/mmu-filament-position
+feat/mmu-sync-feedback-buffer
+feat/mmu-gate-actions
+feat/mmu-gate-metadata
+feat/mmu-pause-flowguard
+feat/mmu-drying-fans-espooler
+feat/mmu-all-gate-sensors
