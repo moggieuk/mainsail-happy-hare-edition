@@ -9,7 +9,10 @@
         </v-icon>
         <div v-if="showFooter" class="flex-grow-1 flex-shrink-1 min-width-0 text-caption">
             <div v-if="showName" class="text-truncate">{{ unitDisplayName }}</div>
-            <mmu-unit-footer-climate v-if="showDetails && showClimate" :mmu-machine-unit="mmuMachineUnit" />
+            <mmu-unit-footer-climate
+                v-if="showDetails && showClimate"
+                :mmu-machine-unit="mmuMachineUnit"
+                :unit-index="unitIndex" />
         </div>
     </div>
 </template>
