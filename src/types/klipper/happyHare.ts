@@ -129,7 +129,18 @@ export interface MmuStatus {
         min_headroom: number
     }
     espooler?: MmuEspoolerState[]
+    nfc?: MmuNfcStatus[]
+    td1?: MmuTd1State[]
+    gate_td1_color?: string[]
 }
+
+/** NFC readers of a unit, the per-gate readers keyed by gate */
+export interface MmuNfcStatus {
+    unit: string
+    gates: Record<number, { enabled: boolean }>
+}
+
+export type MmuTd1State = '' | 'enabled' | 'auto' | 'disabled'
 
 /** Status of the `mmu_machine` object, the units are available as `unit_<index>` */
 export interface MmuMachineStatus {
@@ -167,6 +178,7 @@ export interface MmuMachineUnit {
     environment_sensors?: string[]
     filament_heater?: string
     filament_heaters?: string[]
+    nfc_readers?: string[]
 }
 
 export type MmuDryingState = '' | 'active' | 'queued' | 'complete' | 'cancelled'
