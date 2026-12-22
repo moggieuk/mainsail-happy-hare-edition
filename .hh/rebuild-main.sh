@@ -22,6 +22,8 @@
 # fix belongs to main only: a patch in .hh/fixups/, applied after the merges.
 # Delete a fixup once one of its PRs has merged upstream.
 #
+# Merges skip commit hooks (--no-verify): the forks' hooks would reject merge commits.
+#
 # Conflicts: rerere is enabled, so a conflict resolved once is replayed on the
 # next rebuild. If a merge stops on a conflict rerere cannot resolve, fix the
 # files, `git commit --no-edit`, then run the script again.
@@ -84,10 +86,10 @@ merge_one() {
   local ref=$1 name=$2
   git rev-parse --verify -q "$ref" >/dev/null || die "$ref not found on origin"
   echo "Merging $name"
-  if ! git merge --no-ff --no-edit -m "Merge branch '$name' into main" "$ref"; then
+  if ! git merge --no-ff --no-verify --no-edit -m "Merge branch '$name' into main" "$ref"; then
     if [ -z "$(git diff --name-only --diff-filter=U)" ]; then
       echo "  rerere resolved the conflict"
-      git commit --no-edit
+      git commit --no-verify --no-edit
     else
       echo >&2
       echo "Conflict merging $name. Resolve it on $WORK, 'git commit --no-edit'," >&2
@@ -108,7 +110,7 @@ for fixup in .hh/fixups/*.patch; do
   name=$(basename "$fixup" .patch)
   echo "Applying fixup $name"
   git apply --index "$fixup" || die "fixup $name no longer applies; update or remove it on $TOOLING"
-  git commit -q -m "chore(main): apply fixup $name"
+  git commit -q --no-verify -m "chore(main): apply fixup $name"
 done
 
 echo
