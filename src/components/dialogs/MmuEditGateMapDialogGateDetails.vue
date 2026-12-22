@@ -68,6 +68,43 @@
                             hide-details />
                     </v-col>
                 </v-row>
+                <v-row v-if="hasGateVendor || hasGateTd">
+                    <v-col cols="6">
+                        <v-text-field
+                            v-if="hasGateVendor"
+                            v-model.trim="filamentVendor"
+                            :label="$t('Panels.MmuPanel.GateMapDialog.Vendor')"
+                            :disabled="disableFilamentFields"
+                            outlined
+                            dense
+                            clearable
+                            hide-details />
+                    </v-col>
+                    <v-col v-if="hasGateTd" cols="4" class="offset-2">
+                        <v-text-field
+                            v-model="filamentTd"
+                            type="number"
+                            :label="$t('Panels.MmuPanel.GateMapDialog.Td')"
+                            :rules="tdRules"
+                            hide-spin-buttons
+                            outlined
+                            dense
+                            hide-details>
+                            <template v-if="td1Color" #append>
+                                <v-tooltip top>
+                                    <template #activator="{ on, attrs }">
+                                        <span
+                                            class="td1-swatch"
+                                            :style="{ backgroundColor: td1Color }"
+                                            v-bind="attrs"
+                                            v-on="on" />
+                                    </template>
+                                    <span>{{ $t('Panels.MmuPanel.GateMapDialog.MeasuredColor') }}: {{ td1Color }}</span>
+                                </v-tooltip>
+                            </template>
+                        </v-text-field>
+                    </v-col>
+                </v-row>
                 <v-divider class="my-6" />
                 <v-row>
                     <v-col>
@@ -309,6 +346,53 @@ export default class MmuEditGateMapDialogGateDetails extends Mixins(BaseMixin, M
         this.debounceSetMmuGateMap('temp', newValue)
     }
 
+    get hasGateVendor() {
+        return this.mmu?.gate_vendor !== undefined
+    }
+
+    get filamentVendor() {
+        return this.mmu?.gate_vendor?.[this.selectedGate] ?? ''
+    }
+
+    set filamentVendor(newValue: unknown) {
+        const value = String(newValue ?? '').replace(/["']/g, '')
+        this.debounceSetMmuGateMap('vendor', value)
+    }
+
+    get hasGateTd() {
+        return this.mmu?.gate_td !== undefined
+    }
+
+    get filamentTd() {
+        return this.mmu?.gate_td?.[this.selectedGate] ?? null
+    }
+
+    set filamentTd(newValue: string | number | null) {
+        const value = String(newValue ?? '').trim()
+        const isValid = this.tdRules.every((rule) => rule(value) === true)
+        if (!isValid) return
+
+        this.debounceSetMmuGateMap('td', value === '' ? '' : parseFloat(value))
+    }
+
+    get tdRules() {
+        return [
+            (v: string | number | null) => {
+                const value = String(v ?? '').trim()
+                if (value === '') return true
+
+                const num = parseFloat(value)
+                return isFinite(num) && num > 0 ? true : this.$t('Panels.MmuPanel.GateMapDialog.BadTd')
+            },
+        ]
+    }
+
+    get td1Color() {
+        const color = this.mmu?.gate_td1_color?.[this.selectedGate]
+
+        return color ? this.formColorString(color).substring(0, 7) : null
+    }
+
     get temperatureRules() {
         return [
             (v: string | number) => {
@@ -468,6 +552,14 @@ export default class MmuEditGateMapDialogGateDetails extends Mixins(BaseMixin, M
 
 .no-spool {
     opacity: 0.3;
+}
+
+.td1-swatch {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 2px;
 }
 
 ._slider-input {
