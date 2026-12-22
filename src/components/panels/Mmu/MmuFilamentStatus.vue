@@ -363,8 +363,7 @@ export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get configExtruderForceHoming(): boolean {
-        // the raw config values are strings
-        return Number(this.$store.state.printer.configfile?.config.mmu?.extruder_force_homing ?? 0) === 1
+        return Number(this.mmuSettings.extruder_force_homing ?? 0) === 1
     }
 
     get configExtruderHomingEndstop(): string {
