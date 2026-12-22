@@ -824,6 +824,7 @@
             "Extruder": "Extruder",
             "Flow": "Flow",
             "Flowrate": "Flowrate",
+            "FlowRateCalibrated": "Calibrated flow rate: {value}%",
             "Gate": "Gate",
             "GateMapDialog": {
                 "BadTd": "TD must be a positive number",
@@ -923,6 +924,7 @@
             "Ok": "Ok",
             "PreGate": "Pre-Gate",
             "RecoverState": "Fix MMU State",
+            "RotationDistanceCorrection": "Rotation distance correction: {value}%",
             "SharedExit": "Shared Exit",
             "ShowClimate": "Display Climate Info",
             "ShowClogTangleDetection": "Clog/Tangle Detection",
@@ -936,6 +938,9 @@
                 "SingleColor": "This looks like a single color print but you don't have the bypass selected on your MMU. You may want to check the chosen tool"
             },
             "Tangle": "Tangle",
+            "TanglePreventionArmed": "Tangle prevention armed",
+            "TanglePreventionBoosted": "Tangle prevention: gear current boosted",
+            "TanglePreventionNotArmed": "Tangle prevention not armed",
             "Td1": "TD-1",
             "Td1ApplyColor": "Apply Measured Color",
             "Td1AutoOff": "Stop Scan on Load",
