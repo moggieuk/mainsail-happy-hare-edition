@@ -116,8 +116,9 @@ export interface MmuStatus {
         extruder?: boolean
         toolhead?: boolean
     }
-    servo?: 'Up' | 'Down' | 'Move' | 'Unknown'
-    grip?: 'Gripped' | 'Released' | 'Unknown'
+    selector?: MmuSelectorStatus
+    servo?: MmuServoState
+    grip?: MmuGripState
     encoder?: {
         enabled: boolean
         encoder_pos: number
@@ -130,6 +131,16 @@ export interface MmuStatus {
     }
     espooler?: MmuEspoolerState[]
     config_changes?: Record<string, Record<string, unknown>>
+}
+
+export type MmuServoState = 'Up' | 'Down' | 'Move' | 'Unknown'
+
+export type MmuGripState = 'Gripped' | 'Released' | 'Unknown'
+
+/** Selector status of the active unit (Happy Hare v4) */
+export interface MmuSelectorStatus {
+    servo?: MmuServoState
+    grip?: MmuGripState
 }
 
 /** Status of the `mmu_machine` object, the units are available as `unit_<index>` */
@@ -156,7 +167,13 @@ export interface MmuMachineUnit {
     version: string
     num_gates: number
     first_gate: number
-    selector_type: 'VirtualSelector' | 'RotarySelector' | 'ServoSelector' | 'LinearSelector'
+    selector_type:
+        | 'VirtualSelector'
+        | 'RotarySelector'
+        | 'ServoSelector'
+        | 'LinearSelector'
+        | 'LinearServoSelector'
+        | 'LinearMultiGearServoSelector'
     variable_rotation_distances: boolean
     variable_bowden_lengths: boolean
     require_bowden_move: boolean
@@ -170,7 +187,7 @@ export interface MmuMachineUnit {
     filament_heaters?: string[]
 }
 
-export type MmuDryingState = '' | 'active' | 'queued' | 'complete' | 'cancelled'
+export type MmuDryingState = '' | 'active' | 'queued' | 'complete' | 'canceled' | 'cancelled'
 
 /** Status of a filament heater (a Klipper heater_generic) of a unit */
 export interface MmuFilamentHeater {
