@@ -27,7 +27,7 @@ export type MmuAction =
     | 'Cutting Filament'
     | 'Purging'
 
-export type MmuEspoolerState = 'rewind' | 'assist' | 'off'
+export type MmuEspoolerState = 'rewind' | 'assist' | 'print' | 'off'
 
 export interface MmuActiveFilament {
     filament_name?: string
@@ -106,6 +106,7 @@ export interface MmuStatus {
     bowden_progress: number
     espooler_active: MmuEspoolerState
     drying_state: MmuDryingState[]
+    drying?: (MmuDryingCycle | null)[]
     sensors: {
         mmu_pre_gate?: boolean
         mmu_gear?: boolean
@@ -167,9 +168,18 @@ export interface MmuMachineUnit {
     environment_sensors?: string[]
     filament_heater?: string
     filament_heaters?: string[]
+    fan?: string
+    fans?: string[]
 }
 
 export type MmuDryingState = '' | 'active' | 'queued' | 'complete' | 'cancelled'
+
+/** Drying cycle of a unit, the `mmu.drying` list is indexed by unit */
+export interface MmuDryingCycle {
+    temp: number | null
+    time: number | null
+    humidity_target: number | null
+}
 
 /** Status of a filament heater (a Klipper heater_generic) of a unit */
 export interface MmuFilamentHeater {

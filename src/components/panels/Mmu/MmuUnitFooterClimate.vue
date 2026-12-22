@@ -1,5 +1,5 @@
 <template>
-    <v-tooltip :disabled="!showPerGateReport" top open-delay="500">
+    <v-tooltip :disabled="!showTooltip" top open-delay="500">
         <template #activator="{ on, attrs }">
             <div class="d-flex" v-bind="attrs" v-on="on">
                 <span v-if="unitClimateHumidity" class="d-inline-flex align-center mr-1">
@@ -10,13 +10,17 @@
                     <v-icon v-if="showClimateIcons" size="18" class="deep-orange--text">{{ mdiThermometer }}</v-icon>
                     {{ unitClimateTemp }}
                 </span>
-                <span v-if="unitHeaterIcon" class="d-inline-flex align-center ml-auto">
-                    <v-icon size="22" class="red--text">{{ unitHeaterIcon }}</v-icon>
-                    {{ unitHeaterTemp }}
+                <span v-if="unitFanRunning || unitHeaterIcon" class="d-inline-flex align-center ml-auto">
+                    <v-icon v-if="unitFanRunning" size="18" class="mr-1">{{ mdiFan }}</v-icon>
+                    <template v-if="unitHeaterIcon">
+                        <v-icon size="22" class="red--text">{{ unitHeaterIcon }}</v-icon>
+                        {{ unitHeaterTemp }}
+                    </template>
                 </span>
             </div>
         </template>
         <div>
+            <div v-for="line in unitReport" :key="line">{{ line }}</div>
             <div v-for="row in perGateReport" :key="row.gate">
                 {{ $t('Panels.MmuPanel.Gate') }} {{ row.gate }}: {{ row.parts.join(', ') }}
             </div>
@@ -27,9 +31,10 @@
 import { Component, Mixins, Prop } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin from '@/components/mixins/mmu'
-import type { MmuEnvironmentSensor, MmuFilamentHeater, MmuMachineUnit } from '@/types/klipper/happyHare'
-import { mdiWater, mdiThermometer, mdiHeatingCoil, mdiRotateOrbit } from '@mdi/js'
+import type { MmuDryingCycle, MmuEnvironmentSensor, MmuFilamentHeater, MmuMachineUnit } from '@/types/klipper/happyHare'
+import { mdiFan, mdiWater, mdiThermometer, mdiHeatingCoil, mdiRotateOrbit } from '@mdi/js'
 import { additionalSensors } from '@/store/variables'
+import { formatPrintTime } from '@/plugins/helpers'
 
 // A filament heater and an environment sensor share the same numeric metrics we read for display.
 type MmuClimateMetric = Partial<MmuFilamentHeater & MmuEnvironmentSensor>
@@ -43,8 +48,10 @@ interface MmuGateReportRow {
 export default class MmuUnitFooterClimate extends Mixins(BaseMixin, MmuMixin) {
     mdiWater = mdiWater
     mdiThermometer = mdiThermometer
+    mdiFan = mdiFan
 
     @Prop({ required: true }) readonly mmuMachineUnit!: MmuMachineUnit
+    @Prop({ required: true }) readonly unitIndex!: number
 
     get numGates() {
         return this.mmuMachineUnit?.num_gates ?? 0
@@ -96,6 +103,55 @@ export default class MmuUnitFooterClimate extends Mixins(BaseMixin, MmuMixin) {
 
     get showPerGateReport(): boolean {
         return this.hasPerGateHeaters || this.hasPerGateClimateSensors
+    }
+
+    get showTooltip(): boolean {
+        return this.showPerGateReport || this.unitReport.length > 0
+    }
+
+    get unitDrying(): MmuDryingCycle | null {
+        return this.mmu?.drying?.[this.unitIndex] ?? null
+    }
+
+    get unitFanSpeed(): number {
+        const fans = this.mmuMachineUnit?.fans ?? [this.mmuMachineUnit?.fan]
+        const speeds = fans
+            .filter((name): name is string => !!name)
+            .map((name) => this.$store.state.printer[name]?.speed ?? 0)
+
+        return Math.max(0, ...speeds)
+    }
+
+    get unitFanRunning(): boolean {
+        return this.unitFanSpeed > 0
+    }
+
+    get unitReport(): string[] {
+        const lines: string[] = []
+        const temp = this.unitDrying?.temp
+        const time = this.unitDrying?.time
+        const humidity = this.unitDrying?.humidity_target
+
+        if (typeof temp === 'number' && typeof time === 'number') {
+            lines.push(
+                this.$t('Panels.MmuPanel.DryingCycle', {
+                    temp: `${temp.toFixed(0)}°C`,
+                    time: formatPrintTime(time * 60),
+                }).toString()
+            )
+        }
+        if (typeof humidity === 'number') {
+            lines.push(
+                this.$t('Panels.MmuPanel.DryingHumidityTarget', { humidity: `${humidity.toFixed(0)}%` }).toString()
+            )
+        }
+        if (this.unitFanRunning) {
+            lines.push(
+                this.$t('Panels.MmuPanel.FanSpeed', { speed: `${(this.unitFanSpeed * 100).toFixed(0)}%` }).toString()
+            )
+        }
+
+        return lines
     }
 
     get perGateReport(): MmuGateReportRow[] {
@@ -159,6 +215,9 @@ export default class MmuUnitFooterClimate extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get unitHeaterTemp() {
+        const dryingTemp = this.unitDrying?.temp
+        if (typeof dryingTemp === 'number') return `${dryingTemp.toFixed(0)}°C`
+
         if (!this.unitHeaterObj && this.mmuGate >= 0) return undefined
         if (!this.unitHeaterObj && this.hasPerGateHeaters) return '...'
         const raw = this.unitHeaterObj?.target
