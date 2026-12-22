@@ -109,14 +109,17 @@
             stroke-linejoin="round"
             stroke-width="0">
             <mmu-filament-status-sensor
-                sensor-name="mmu_pre_gate"
-                :sensor-text="$t('Panels.MmuPanel.PreGate')"
+                :sensor-name="SENSOR_ENTRY"
+                :sensor-text="$t('Panels.MmuPanel.Entry')"
                 :y-position="50" />
             <mmu-filament-status-sensor
-                sensor-name="mmu_gear"
-                :sensor-text="$t('Panels.MmuPanel.Gear')"
+                :sensor-name="SENSOR_EXIT"
+                :sensor-text="$t('Panels.MmuPanel.Exit')"
                 :y-position="80" />
-            <mmu-filament-status-sensor sensor-name="mmu_gate" :sensor-text="gateSensorName" :y-position="110" />
+            <mmu-filament-status-sensor
+                :sensor-name="SENSOR_SHARED_EXIT"
+                :sensor-text="sharedExitSensorName"
+                :y-position="110" />
 
             <mmu-filament-status-encoder v-if="hasMmuEncoder" />
 
@@ -229,6 +232,9 @@ import MmuMixin, {
     FILAMENT_POS_LOADED,
     FILAMENT_POS_START_BOWDEN,
     FILAMENT_POS_UNLOADED,
+    SENSOR_ENTRY,
+    SENSOR_EXIT,
+    SENSOR_SHARED_EXIT,
     TOOL_GATE_BYPASS,
     TOOL_GATE_UNKNOWN,
 } from '@/components/mixins/mmu'
@@ -270,6 +276,9 @@ export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
     ACTION_CUTTING_FILAMENT = ACTION_CUTTING_FILAMENT
     ACTION_CUTTING_TIP = ACTION_CUTTING_TIP
     ACTION_PURGING = ACTION_PURGING
+    SENSOR_ENTRY = SENSOR_ENTRY
+    SENSOR_EXIT = SENSOR_EXIT
+    SENSOR_SHARED_EXIT = SENSOR_SHARED_EXIT
 
     get tipFormingClass() {
         return this.mmuAction === ACTION_FORMING_TIP ? 'form-tip-effect' : ''
@@ -284,22 +293,22 @@ export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
 
             if (this.toolheadSensor === true) return POSITIONS.TOOLHEAD
             if (this.extruderSensor === true) return POSITIONS.EXTRUDER
-            if (this.mmuGearSensor === true) return POSITIONS.AFTER_GEAR
-            if (this.mmuPreGateSensor === true) return POSITIONS.AFTER_PRE_GATE
+            if (this.mmuExitSensor === true) return POSITIONS.AFTER_GEAR
+            if (this.mmuEntrySensor === true) return POSITIONS.AFTER_PRE_GATE
 
             return POSITIONS.BEFORE_PRE_GATE
         }
 
         if (this.mmuFilamentPos === FILAMENT_POS_UNLOADED) {
-            if (this.mmuGearSensor === true) return POSITIONS.AFTER_GEAR
-            if (this.mmuPreGateSensor === true) return POSITIONS.AFTER_PRE_GATE
+            if (this.mmuExitSensor === true) return POSITIONS.AFTER_GEAR
+            if (this.mmuEntrySensor === true) return POSITIONS.AFTER_PRE_GATE
 
             return POSITIONS.BEFORE_PRE_GATE
         }
 
         if (this.mmuFilamentPos === FILAMENT_POS_HOMED_GATE) {
-            if (this.configGateHomingEndstop === 'mmu_gear') return POSITIONS.GEAR
-            if (this.configGateHomingEndstop === 'mmu_gate') return POSITIONS.GATE
+            if (this.configGateHomingEndstop === SENSOR_EXIT) return POSITIONS.GEAR
+            if (this.configGateHomingEndstop === SENSOR_SHARED_EXIT) return POSITIONS.GATE
             if (this.configGateHomingEndstop === 'extruder') return POSITIONS.EXTRUDER
 
             return POSITIONS.AFTER_GATE
@@ -354,12 +363,12 @@ export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
         return this.getMmuSensor('extruder')
     }
 
-    get mmuGearSensor() {
-        return this.getMmuSensor('mmu_gear')
+    get mmuExitSensor() {
+        return this.getMmuSensor(SENSOR_EXIT)
     }
 
-    get mmuPreGateSensor() {
-        return this.getMmuSensor('mmu_pre_gate')
+    get mmuEntrySensor() {
+        return this.getMmuSensor(SENSOR_ENTRY)
     }
 
     get configExtruderForceHoming(): boolean {
@@ -373,11 +382,11 @@ export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
         return typeof endstop === 'string' ? endstop : 'none'
     }
 
-    get gateSensorName() {
+    get sharedExitSensorName() {
         const unit = this.getMmuMachineUnit(this.mmuUnit)
         const multiGate = unit?.multi_gear ?? false
 
-        return multiGate ? 'Hub (Gate)' : 'Gate'
+        return multiGate ? this.$t('Panels.MmuPanel.Hub') : this.$t('Panels.MmuPanel.SharedExit')
     }
 
     get toolClass() {
