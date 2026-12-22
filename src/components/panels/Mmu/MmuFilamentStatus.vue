@@ -448,7 +448,7 @@ export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get syncFeedbackPistonText() {
-        return (this.mmu?.sync_feedback_bias_modelled ?? 0.0).toFixed(2)
+        return this.syncFeedbackReading.toFixed(1)
     }
 
     get totalToolchanges() {
