@@ -214,7 +214,7 @@ export default class MmuUnitGateSpool extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get isEspoolerAssist() {
-        if (this.mmuEspoolers) return this.mmuEspoolers[this.gateIndex] === 'assist'
+        if (this.mmuEspoolers) return ['assist', 'print'].includes(this.mmuEspoolers[this.gateIndex])
 
         // Legacy Happy Hare (selected gate only)
         return this.gateIndex === this.mmu?.gate && this.mmu?.espooler_active === 'assist'
