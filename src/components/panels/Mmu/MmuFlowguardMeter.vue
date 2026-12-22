@@ -1,135 +1,155 @@
 <template>
-    <svg ref="flowguardMeter" viewBox="0 0 140 140" preserveAspectRatio="xMidYMid meet" :class="svgClasses">
-        <g transform="rotate(120 70 70)">
-            <circle
-                cx="70"
-                cy="70"
-                r="50"
-                class="v-progress-circular__underlay"
-                fill="transparent"
-                stroke-width="18"
-                :stroke-dasharray="CIRCUMFERENCE"
-                :stroke-dashoffset="DIAL_ARC" />
-        </g>
-        <g transform="rotate(270 70 70)">
-            <circle
-                ref="dialCircle"
-                cx="70"
-                cy="70"
-                r="50"
-                class="primary-color"
-                fill="transparent"
-                stroke-width="18"
-                :stroke-dasharray="CIRCUMFERENCE"
-                :stroke-dashoffset="meterDashOffset" />
-        </g>
-        <g transform="rotate(60 70 70)">
-            <circle
-                cx="70"
-                cy="70"
-                r="50"
-                class="warning-color"
-                fill="transparent"
-                stroke-width="18"
-                opacity="0.3"
-                :stroke-dasharray="CIRCUMFERENCE"
-                :stroke-dashoffset="clogHeadroomDashOffset" />
-        </g>
-        <g transform="rotate(120 70 70)">
-            <circle
-                cx="70"
-                cy="70"
-                r="50"
-                class="warning-color"
-                fill="transparent"
-                stroke-width="18"
-                opacity="0.3"
-                :stroke-dasharray="CIRCUMFERENCE"
-                :stroke-dashoffset="tangleHeadroomDashOffset" />
-        </g>
-        <line
-            :x1="x1MaxClog"
-            :y1="y1MaxClog"
-            x2="70"
-            y2="70"
-            style="opacity: 0.6"
-            :class="maxClogLineClasses"
-            stroke-width="2"
-            stroke-dashoffset="0"
-            stroke-dasharray="18,63" />
-        <line
-            :x1="x1MaxTangle"
-            :y1="y1MaxTangle"
-            x2="70"
-            y2="70"
-            style="opacity: 0.6"
-            :class="maxTangleLineClasses"
-            stroke-width="2"
-            stroke-dashoffset="0"
-            stroke-dasharray="18,63" />
-        <line
-            :x1="X1_TANGLE"
-            :y1="Y1_TANGLE"
-            x2="70"
-            y2="70"
-            class="warning-color"
-            stroke-width="2"
-            stroke-dashoffset="0"
-            stroke-dasharray="22,63" />
-        <line
-            :x1="X1_CLOG"
-            :y1="Y1_CLOG"
-            x2="70"
-            y2="70"
-            class="warning-color"
-            stroke-width="2"
-            stroke-dashoffset="0"
-            stroke-dasharray="22,63" />
-        <line
-            :x1="X1_ZERO"
-            :y1="Y1_ZERO"
-            x2="70"
-            y2="70"
-            stroke="white"
-            stroke-width="2"
-            stroke-dashoffset="0"
-            stroke-dasharray="18,63" />
+    <v-tooltip top :disabled="tooltipLines.length === 0">
+        <template #activator="{ on, attrs }">
+            <svg
+                ref="flowguardMeter"
+                viewBox="0 0 140 140"
+                preserveAspectRatio="xMidYMid meet"
+                :width="width"
+                :class="svgClasses"
+                v-bind="attrs"
+                v-on="on">
+                <g transform="rotate(120 70 70)">
+                    <circle
+                        cx="70"
+                        cy="70"
+                        r="50"
+                        class="v-progress-circular__underlay"
+                        fill="transparent"
+                        stroke-width="18"
+                        :stroke-dasharray="CIRCUMFERENCE"
+                        :stroke-dashoffset="DIAL_ARC" />
+                </g>
+                <g transform="rotate(270 70 70)">
+                    <circle
+                        ref="dialCircle"
+                        cx="70"
+                        cy="70"
+                        r="50"
+                        class="primary-color"
+                        fill="transparent"
+                        stroke-width="18"
+                        :stroke-dasharray="CIRCUMFERENCE"
+                        :stroke-dashoffset="meterDashOffset" />
+                </g>
+                <g transform="rotate(60 70 70)">
+                    <circle
+                        cx="70"
+                        cy="70"
+                        r="50"
+                        class="warning-color"
+                        fill="transparent"
+                        stroke-width="18"
+                        opacity="0.3"
+                        :stroke-dasharray="CIRCUMFERENCE"
+                        :stroke-dashoffset="clogHeadroomDashOffset" />
+                </g>
+                <g transform="rotate(120 70 70)">
+                    <circle
+                        cx="70"
+                        cy="70"
+                        r="50"
+                        class="warning-color"
+                        fill="transparent"
+                        stroke-width="18"
+                        opacity="0.3"
+                        :stroke-dasharray="CIRCUMFERENCE"
+                        :stroke-dashoffset="tangleHeadroomDashOffset" />
+                </g>
+                <line
+                    :x1="x1MaxClog"
+                    :y1="y1MaxClog"
+                    x2="70"
+                    y2="70"
+                    style="opacity: 0.6"
+                    :class="maxClogLineClasses"
+                    stroke-width="2"
+                    stroke-dashoffset="0"
+                    stroke-dasharray="18,63" />
+                <line
+                    :x1="x1MaxTangle"
+                    :y1="y1MaxTangle"
+                    x2="70"
+                    y2="70"
+                    style="opacity: 0.6"
+                    :class="maxTangleLineClasses"
+                    stroke-width="2"
+                    stroke-dashoffset="0"
+                    stroke-dasharray="18,63" />
+                <line
+                    :x1="X1_TANGLE"
+                    :y1="Y1_TANGLE"
+                    x2="70"
+                    y2="70"
+                    class="warning-color"
+                    stroke-width="2"
+                    stroke-dashoffset="0"
+                    stroke-dasharray="22,63" />
+                <line
+                    :x1="X1_CLOG"
+                    :y1="Y1_CLOG"
+                    x2="70"
+                    y2="70"
+                    class="warning-color"
+                    stroke-width="2"
+                    stroke-dashoffset="0"
+                    stroke-dasharray="22,63" />
+                <line
+                    :x1="X1_ZERO"
+                    :y1="Y1_ZERO"
+                    x2="70"
+                    y2="70"
+                    stroke="white"
+                    stroke-width="2"
+                    stroke-dashoffset="0"
+                    stroke-dasharray="18,63" />
 
-        <text x="70" y="56" text-anchor="middle" class="small-text-color" font-size="12px">
-            {{ $t('Panels.MmuPanel.Flow').toUpperCase() }}
-        </text>
-        <text x="70" y="69" text-anchor="middle" class="small-text-color" font-size="12px">
-            {{ $t('Panels.MmuPanel.Guard').toUpperCase() }}
-        </text>
-        <text
-            v-if="flowguardActive && !flowguardTrigger"
-            x="70"
-            y="90"
-            text-anchor="middle"
-            class="small-text-color"
-            :font-size="flowrateTextSize"
-            font-weight="bold">
-            {{ flowrateText }}
-        </text>
-        <text v-if="flowguardTrigger" x="70" y="90" text-anchor="middle" class="small-text-warning" font-size="16px">
-            {{ flowguardTrigger }}
-        </text>
-        <text x="58" y="139" text-anchor="end" class="small-text-color" font-size="12px">
-            {{ $t('Panels.MmuPanel.Tangle').toUpperCase() }}
-        </text>
-        <text x="86" y="139" class="small-text-color" font-size="12px">
-            {{ $t('Panels.MmuPanel.Clog').toUpperCase() }}
-        </text>
-    </svg>
+                <text x="70" y="56" text-anchor="middle" class="small-text-color" font-size="12px">
+                    {{ $t('Panels.MmuPanel.Flow').toUpperCase() }}
+                </text>
+                <text x="70" y="69" text-anchor="middle" class="small-text-color" font-size="12px">
+                    {{ $t('Panels.MmuPanel.Guard').toUpperCase() }}
+                </text>
+                <text
+                    v-if="flowguardActive && !flowguardTrigger"
+                    x="70"
+                    y="90"
+                    text-anchor="middle"
+                    class="small-text-color"
+                    :font-size="flowrateTextSize"
+                    font-weight="bold">
+                    {{ flowrateText }}
+                </text>
+                <text
+                    v-if="flowguardTrigger"
+                    x="70"
+                    y="90"
+                    text-anchor="middle"
+                    class="small-text-warning"
+                    font-size="16px">
+                    {{ flowguardTrigger }}
+                </text>
+                <text x="58" y="139" text-anchor="end" class="small-text-color" font-size="12px">
+                    <tspan v-if="tanglePreventionActive" :class="tanglePreventionClasses">&#9679;</tspan>
+                    {{ $t('Panels.MmuPanel.Tangle').toUpperCase() }}
+                </text>
+                <text x="86" y="139" class="small-text-color" font-size="12px">
+                    {{ $t('Panels.MmuPanel.Clog').toUpperCase() }}
+                </text>
+            </svg>
+        </template>
+        <div v-for="line in tooltipLines" :key="line">{{ line }}</div>
+    </v-tooltip>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin from '@/components/mixins/mmu'
 
 @Component
 export default class MmuFlowguardMeter extends Mixins(BaseMixin, MmuMixin) {
+    @Prop({ type: String, default: undefined }) readonly width?: string
     @Ref('dialCircle') dialCircle!: SVGCircleElement
 
     ROTATION_TIME = 1
@@ -168,6 +188,45 @@ export default class MmuFlowguardMeter extends Mixins(BaseMixin, MmuMixin) {
             return '18px'
         }
         return '14px'
+    }
+
+    get tanglePrevention() {
+        return this.mmu?.tangle_prevention ?? null
+    }
+
+    get tanglePreventionActive() {
+        return this.tanglePrevention?.active ?? false
+    }
+
+    get tanglePreventionClasses() {
+        return { 'small-text-warning': this.tanglePrevention?.boosted ?? false }
+    }
+
+    get tanglePreventionText() {
+        if (!this.tanglePrevention?.enabled) return null
+        if (this.tanglePrevention.boosted) return this.$t('Panels.MmuPanel.TanglePreventionBoosted')
+        if (this.tanglePrevention.active) return this.$t('Panels.MmuPanel.TanglePreventionArmed')
+
+        return this.$t('Panels.MmuPanel.TanglePreventionNotArmed')
+    }
+
+    get tooltipLines() {
+        const lines: string[] = []
+        if (this.tanglePreventionText) lines.push(this.tanglePreventionText.toString())
+
+        const flowRateCalibrated = this.mmu?.sync_feedback_flow_rate_calibrated
+        if (this.hasFilamentProportionalSensor && typeof flowRateCalibrated === 'number') {
+            const value = Math.round(flowRateCalibrated)
+            lines.push(this.$t('Panels.MmuPanel.FlowRateCalibrated', { value }).toString())
+        }
+
+        const rdCorrection = this.mmu?.sync_feedback_rd_correction
+        if (typeof rdCorrection === 'number') {
+            const value = `${rdCorrection > 0 ? '+' : ''}${rdCorrection.toFixed(1)}`
+            lines.push(this.$t('Panels.MmuPanel.RotationDistanceCorrection', { value }).toString())
+        }
+
+        return lines
     }
 
     get maxClog() {

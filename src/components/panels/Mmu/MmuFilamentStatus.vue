@@ -143,7 +143,7 @@
         </g>
 
         <transition name="fade">
-            <g v-if="mmuSyncDrive" id="sync-extruder" ref="sync" transform="translate(278, 385) scale(.030)">
+            <g v-if="mmuDrivesSynced" id="sync-extruder" ref="sync" transform="translate(278, 385) scale(.030)">
                 <g
                     stroke="none"
                     stroke-width="2"
