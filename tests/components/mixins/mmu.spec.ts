@@ -165,3 +165,58 @@ describe('MmuMixin bypass identity', () => {
         expect(createMixin({ gate: 0, active_filament: activeFilament }).hasMmuBypassFilamentIdentity).toBe(false)
     })
 })
+
+const createConfigMixin = (
+    settings: Record<string, unknown>,
+    mmu: Record<string, unknown> = {},
+    mmuMachine: Record<string, unknown> = {}
+) => {
+    const mixin = new MmuMixin()
+
+    Object.defineProperty(mixin, '$store', {
+        value: { state: { printer: { mmu, mmu_machine: mmuMachine, configfile: { settings } } } },
+    })
+
+    return mixin
+}
+
+describe('MmuMixin config', () => {
+    it('reads the v3 mmu section', () => {
+        const mixin = createConfigMixin({ mmu: { gate_homing_endstop: 'mmu_gate', t_macro_color: 'gatemap' } })
+
+        expect(mixin.configGateHomingEndstop).toBe('mmu_gate')
+        expect(mixin.mmuSettings.t_macro_color).toBe('gatemap')
+    })
+
+    it('reads the v4 machine and selected unit sections, with live changes', () => {
+        const mixin = createConfigMixin(
+            {
+                mmu_parameters: { t_macro_color: 'slicer' },
+                'mmu_unit_parameters box_a': { gate_homing_endstop: 'mmu_exit', extruder_force_homing: 0 },
+                'mmu_unit_parameters box_b': { gate_homing_endstop: 'encoder', extruder_force_homing: 0 },
+            },
+            {
+                unit: 1,
+                config_changes: {
+                    mmu_parameters: { t_macro_color: 'allgates' },
+                    'mmu_unit_parameters box_b': { extruder_force_homing: 1 },
+                },
+            },
+            { num_units: 2, unit_0: { name: 'Box_A' }, unit_1: { name: 'Box_B' } }
+        )
+
+        expect(mixin.configGateHomingEndstop).toBe('encoder')
+        expect(mixin.mmuSettings.extruder_force_homing).toBe(1)
+        expect(mixin.mmuSettings.t_macro_color).toBe('allgates')
+    })
+
+    it('uses the first unit, when no gate is selected', () => {
+        const mixin = createConfigMixin(
+            { 'mmu_unit_parameters box_a': { gate_homing_endstop: 'mmu_exit' } },
+            { unit: -1 },
+            { num_units: 1, unit_0: { name: 'Box_A' } }
+        )
+
+        expect(mixin.configGateHomingEndstop).toBe('mmu_exit')
+    })
+})
