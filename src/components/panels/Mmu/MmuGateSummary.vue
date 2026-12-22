@@ -62,10 +62,11 @@ export default class MmuGateSummary extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get extra() {
-        if (this.gateSpoolId < 0) return this.$t('Panels.MmuPanel.ToolTip.NoSpoolId')
-
-        // weight and length are only available, when the Spoolman spool is loaded
-        const output = [`${this.$t('Panels.MmuPanel.ToolTip.SpoolId')}: #${this.gateSpoolId}`]
+        const output = [
+            this.gateSpoolId < 0
+                ? this.$t('Panels.MmuPanel.ToolTip.NoSpoolId')
+                : `${this.$t('Panels.MmuPanel.ToolTip.SpoolId')}: #${this.gateSpoolId}`,
+        ]
         if (this.weightText) output.push(this.weightText)
         if (this.lengthText) output.push(this.lengthText)
 
@@ -105,9 +106,10 @@ export default class MmuGateSummary extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get weightText() {
-        const remaining = this.spoolmanSpool?.remaining_weight ?? null
-        const total = this.spoolmanSpool?.initial_weight ?? this.spoolmanSpool?.filament?.weight ?? null
-        if (remaining === null || total === null) return null
+        const weight = this.getMmuGateWeight(this.gateIndex, this.spoolmanSpool)
+        if (!weight) return null
+
+        const { remaining, total } = weight
 
         if (total >= 1000) {
             let totalRound = Math.floor(total / 1000)
