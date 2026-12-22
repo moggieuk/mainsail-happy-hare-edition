@@ -108,7 +108,13 @@ export default class MmuMixin extends Mixins(BaseMixin) {
     }
 
     get hasSyncFeedback(): boolean {
+        if (this.mmu?.sync_feedback_state === null) return false
+
         return this.hasFilamentCompressionSensor || this.hasFilamentTensionSensor || this.hasFilamentProportionalSensor
+    }
+
+    get syncFeedbackReading(): number {
+        return this.mmu?.sync_feedback_bias_raw ?? 0
     }
 
     get mmuMachine(): MmuMachineStatus | undefined {
