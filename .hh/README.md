@@ -14,3 +14,8 @@ is never part of an upstream PR.
 
 To change what goes into `main`, edit `main-branches.txt` on
 `hh/main-tooling`, push it, then run the rebuild.
+
+When two PR branches merge cleanly but clash (both add the same field, or one
+changes what another's test expects), the fix goes in `.hh/fixups/` as a
+patch that the rebuild applies after all merges. Each PR stays correct on its
+own. Delete a fixup once one of its PRs has merged upstream.

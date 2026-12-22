@@ -5,6 +5,7 @@
 #   main = upstream develop
 #        + every branch listed in .hh/main-branches.txt (in order)
 #        + hh/main-tooling
+#        + each patch in .hh/fixups/ (in name order)
 #
 # The branch list is read from origin/hh/main-tooling, not the working tree, so
 # the script always builds what the published list says.
@@ -15,6 +16,11 @@
 #   --push          Force-push the result to origin/main (with lease).
 #                   Without it, the result is left on the local branch
 #                   `main-rebuild` for inspection and nothing is pushed.
+#
+# Fixups: two PR branches can merge without a conflict and still clash, such
+# as both adding the same type field. Each PR stays correct on its own, so the
+# fix belongs to main only: a patch in .hh/fixups/, applied after the merges.
+# Delete a fixup once one of its PRs has merged upstream.
 #
 # Conflicts: rerere is enabled, so a conflict resolved once is replayed on the
 # next rebuild. If a merge stops on a conflict rerere cannot resolve, fix the
@@ -28,7 +34,7 @@ for arg in "$@"; do
   case "$arg" in
     --sync-develop) SYNC_DEVELOP=1 ;;
     --push) PUSH=1 ;;
-    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -39,6 +45,7 @@ WORK=main-rebuild
 die() { echo "error: $*" >&2; exit 1; }
 
 git rev-parse --git-dir >/dev/null 2>&1 || die "run this inside a clone of the fork"
+cd "$(git rev-parse --show-toplevel)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "working tree has uncommitted changes"
 
 origin_url=$(git remote get-url origin)
@@ -95,6 +102,14 @@ for b in "${BRANCHES[@]}"; do
   merge_one "origin/$b" "$b"
 done
 merge_one "origin/$TOOLING" "$TOOLING"
+
+for fixup in .hh/fixups/*.patch; do
+  [ -e "$fixup" ] || continue
+  name=$(basename "$fixup" .patch)
+  echo "Applying fixup $name"
+  git apply --index "$fixup" || die "fixup $name no longer applies; update or remove it on $TOOLING"
+  git commit -q -m "chore(main): apply fixup $name"
+done
 
 echo
 echo "Built $WORK at $(git rev-parse --short HEAD): develop + ${#BRANCHES[@]} PR branch(es) + $TOOLING"

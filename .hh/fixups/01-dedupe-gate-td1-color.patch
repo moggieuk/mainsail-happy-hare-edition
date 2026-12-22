@@ -1,0 +1,12 @@
+diff --git a/src/types/klipper/happyHare.ts b/src/types/klipper/happyHare.ts
+index 4c39b242..889f7fb0 100644
+--- a/src/types/klipper/happyHare.ts
++++ b/src/types/klipper/happyHare.ts
+@@ -152,7 +152,6 @@ export interface MmuStatus {
+     config_changes?: Record<string, Record<string, unknown>>
+     nfc?: MmuNfcStatus[]
+     td1?: MmuTd1State[]
+-    gate_td1_color?: string[]
+ }
+ 
+ export type MmuServoState = 'Up' | 'Down' | 'Move' | 'Unknown'
