@@ -391,3 +391,33 @@ describe('MmuMixin gate weight', () => {
         expect(createMixin({ ...gates, gate: 0 }).getMmuGateWeight(0, null)).toBeNull()
     })
 })
+
+describe('MmuMixin drive sync', () => {
+    it('treats gear and extruder as synced in both synced drive modes', () => {
+        expect(createMixin({ sync_mode: 1, sync_drive: false }).mmuDrivesSynced).toBe(true)
+        expect(createMixin({ sync_mode: 3, sync_drive: true }).mmuDrivesSynced).toBe(true)
+    })
+
+    it('treats gear only and extruder only as not synced', () => {
+        expect(createMixin({ sync_mode: 0, sync_drive: false }).mmuDrivesSynced).toBe(false)
+        expect(createMixin({ sync_mode: 2, sync_drive: false }).mmuDrivesSynced).toBe(false)
+    })
+
+    it('falls back to sync_drive without sync_mode', () => {
+        expect(createMixin({ sync_drive: true }).mmuDrivesSynced).toBe(true)
+        expect(createMixin({ sync_drive: false }).mmuDrivesSynced).toBe(false)
+    })
+})
+
+describe('MmuMixin pause', () => {
+    it('reads the reason and hint of a pause', () => {
+        const mixin = createMixin({ reason_for_pause: 'Clog detected', pause_hint: 'Check the extruder' })
+
+        expect(mixin.mmuReasonForPause).toBe('Clog detected')
+        expect(mixin.mmuPauseHint).toBe('Check the extruder')
+    })
+
+    it('has no hint without pause_hint', () => {
+        expect(createMixin({ reason_for_pause: 'Clog detected' }).mmuPauseHint).toBe('')
+    })
+})
