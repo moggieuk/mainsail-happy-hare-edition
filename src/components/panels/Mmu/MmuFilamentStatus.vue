@@ -111,23 +111,28 @@
             <mmu-filament-status-sensor
                 :sensor-name="SENSOR_ENTRY"
                 :sensor-text="$t('Panels.MmuPanel.Entry')"
-                :y-position="50" />
+                :y-position="50"
+                :seeking="homingSensors.includes('entry')" />
             <mmu-filament-status-sensor
                 :sensor-name="SENSOR_EXIT"
                 :sensor-text="$t('Panels.MmuPanel.Exit')"
-                :y-position="80" />
+                :y-position="80"
+                :seeking="homingSensors.includes('exit')" />
             <mmu-filament-status-sensor
+                v-if="!noBowdenMove"
                 :sensor-name="SENSOR_SHARED_EXIT"
                 :sensor-text="sharedExitSensorName"
-                :y-position="110" />
+                :y-position="110"
+                :seeking="homingSensors.includes('sharedExit')" />
 
-            <mmu-filament-status-encoder v-if="hasMmuEncoder" />
+            <mmu-filament-status-encoder v-if="hasMmuEncoder" :seeking="homingSensors.includes('encoder')" />
 
             <mmu-filament-status-sensor
                 sensor-name="extruder"
                 :sensor-text="$t('Panels.MmuPanel.Extruder')"
                 :y-position="320"
-                :outside-zone="true" />
+                :outside-zone="true"
+                :seeking="homingSensors.includes('extruder')" />
 
             <transition name="fade">
                 <text v-if="homedToExtruderEntrance" x="219.5" y="339" font-weight="bold">H</text>
@@ -136,7 +141,8 @@
             <mmu-filament-status-sensor
                 sensor-name="toolhead"
                 :sensor-text="$t('Panels.MmuPanel.Toolhead')"
-                :y-position="350" />
+                :y-position="350"
+                :seeking="homingSensors.includes('toolhead')" />
 
             <mmu-filament-status-temperature />
 
@@ -221,17 +227,8 @@ import MmuMixin, {
     ACTION_CUTTING_TIP,
     ACTION_FORMING_TIP,
     ACTION_PURGING,
-    FILAMENT_POS_END_BOWDEN,
-    FILAMENT_POS_EXTRUDER_ENTRY,
-    FILAMENT_POS_HOMED_ENTRY,
     FILAMENT_POS_HOMED_EXTRUDER,
-    FILAMENT_POS_HOMED_GATE,
-    FILAMENT_POS_HOMED_TS,
-    FILAMENT_POS_IN_BOWDEN,
-    FILAMENT_POS_IN_EXTRUDER,
     FILAMENT_POS_LOADED,
-    FILAMENT_POS_START_BOWDEN,
-    FILAMENT_POS_UNLOADED,
     SENSOR_ENTRY,
     SENSOR_EXIT,
     SENSOR_SHARED_EXIT,
@@ -241,29 +238,26 @@ import MmuMixin, {
 import MmuFilamentStatusEncoder from '@/components/panels/Mmu/MmuFilamentStatusEncoder.vue'
 import MmuFilamentStatusSensor from '@/components/panels/Mmu/MmuFilamentStatusSensor.vue'
 import MmuFilamentStatusTemperature from '@/components/panels/Mmu/MmuFilamentStatusTemperature.vue'
+import { homingSensor, mmuFilamentTip, type MmuTipPlaces, type MmuTipSensor } from '@/plugins/mmuFilamentTip'
 
-const POSITIONS = {
-    UNKNOWN: 8,
-    BEFORE_PRE_GATE: 20,
-    PRE_GATE: 25,
-    AFTER_PRE_GATE: 40,
-    BEFORE_GEAR: 50,
-    GEAR: 55,
-    AFTER_GEAR: 70,
-    GATE: 85,
-    AFTER_GATE: 100,
-    ENCODER: 115,
-    START_BOWDEN: 135,
-    MID_BOWDEN: 221,
-    END_BOWDEN: 290,
-    EXTRUDER: 295,
-    EXTRUDER_ENTRANCE: 308,
-    BEFORE_TOOLHEAD: 315,
-    TOOLHEAD: 325,
-    COOLING_TUBE: 338,
-    CUT_POINT: 355,
-    NOZZLE_START: 371,
-} as const
+const PLACES: MmuTipPlaces = {
+    unknown: 8,
+    entry: 25,
+    exit: 55,
+    sharedExit: 85,
+    afterGate: 100,
+    encoder: 115,
+    startBowden: 135,
+    midBowden: 221,
+    endBowden: 290,
+    extruder: 295,
+    extruderEntrance: 308,
+    beforeToolhead: 315,
+    toolhead: 325,
+    coolingTube: 338,
+    nozzle: 371,
+    clearance: 5,
+}
 
 @Component({
     components: {
@@ -285,70 +279,74 @@ export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get filamentRectHeight() {
-        if (this.mmuGate === TOOL_GATE_BYPASS) {
-            if (this.mmuFilamentPos === FILAMENT_POS_EXTRUDER_ENTRY) return POSITIONS.BEFORE_TOOLHEAD
-            if (this.mmuFilamentPos === FILAMENT_POS_HOMED_TS) return POSITIONS.TOOLHEAD
-            if (this.mmuFilamentPos === FILAMENT_POS_IN_EXTRUDER) return POSITIONS.COOLING_TUBE
-            if (this.mmuFilamentPos === FILAMENT_POS_LOADED) return POSITIONS.NOZZLE_START
+        return mmuFilamentTip(
+            {
+                filamentPos: this.mmuFilamentPos,
+                bypass: this.mmuGate === TOOL_GATE_BYPASS,
+                gateStatus: this.getMmuGateStatus(this.mmuGate),
+                bowdenProgress: this.bowdenProgress,
+                homing: this.homingEndstops.length > 0,
+                noBowden: this.noBowdenMove,
+                gateHomingEndstop: this.gateHomingSensor,
+                sensors: {
+                    entry: this.mmuEntrySensor,
+                    exit: this.mmuExitSensor,
+                    sharedExit: this.getMmuSensor(SENSOR_SHARED_EXIT),
+                    extruder: this.extruderSensor,
+                    toolhead: this.toolheadSensor,
+                },
+            },
+            { ...PLACES, endBowden: this.endOfBowdenPos }
+        )
+    }
 
-            if (this.toolheadSensor === true) return POSITIONS.TOOLHEAD
-            if (this.extruderSensor === true) return POSITIONS.EXTRUDER
-            if (this.mmuExitSensor === true) return POSITIONS.AFTER_GEAR
-            if (this.mmuEntrySensor === true) return POSITIONS.AFTER_PRE_GATE
-
-            return POSITIONS.BEFORE_PRE_GATE
+    get gateHomingSensor(): MmuTipSensor | undefined {
+        const endstops: Record<string, MmuTipSensor> = {
+            [SENSOR_EXIT]: 'exit',
+            [SENSOR_SHARED_EXIT]: 'sharedExit',
+            encoder: 'encoder',
+            extruder: 'extruder',
         }
 
-        if (this.mmuFilamentPos === FILAMENT_POS_UNLOADED) {
-            if (this.mmuExitSensor === true) return POSITIONS.AFTER_GEAR
-            if (this.mmuEntrySensor === true) return POSITIONS.AFTER_PRE_GATE
+        return endstops[this.configGateHomingEndstop]
+    }
 
-            return POSITIONS.BEFORE_PRE_GATE
+    get noBowdenMove() {
+        return this.getMmuMachineUnit(this.mmuUnit)?.require_bowden_move === false
+    }
+
+    get homingEndstops() {
+        return this.mmu?.homing?.endstops ?? []
+    }
+
+    get homingSensors() {
+        return this.homingEndstops.map(homingSensor).filter((sensor) => sensor !== undefined)
+    }
+
+    get homingSensorText() {
+        const endstop = this.homingEndstops[0] ?? ''
+        const labels: Record<MmuTipSensor, string> = {
+            entry: this.$t('Panels.MmuPanel.Entry').toString(),
+            exit: this.$t('Panels.MmuPanel.Exit').toString(),
+            sharedExit: this.sharedExitSensorName.toString(),
+            encoder: this.$t('Panels.MmuPanel.Encoder').toString(),
+            extruder: this.$t('Panels.MmuPanel.Extruder').toString(),
+            toolhead: this.$t('Panels.MmuPanel.Toolhead').toString(),
         }
+        const sensor = homingSensor(endstop)
 
-        if (this.mmuFilamentPos === FILAMENT_POS_HOMED_GATE) {
-            if (this.configGateHomingEndstop === SENSOR_EXIT) return POSITIONS.GEAR
-            if (this.configGateHomingEndstop === SENSOR_SHARED_EXIT) return POSITIONS.GATE
-            if (this.configGateHomingEndstop === 'extruder') return POSITIONS.EXTRUDER
-
-            return POSITIONS.AFTER_GATE
-        }
-
-        if (
-            [FILAMENT_POS_START_BOWDEN, FILAMENT_POS_IN_BOWDEN].includes(this.mmuFilamentPos) &&
-            this.bowdenProgress >= 0
-        ) {
-            const bowdenRange = this.endOfBowdenPos - POSITIONS.START_BOWDEN
-            return POSITIONS.START_BOWDEN + (bowdenRange * this.bowdenProgress) / 100
-        }
-
-        if (this.mmuFilamentPos === FILAMENT_POS_START_BOWDEN) return POSITIONS.START_BOWDEN
-        if (this.mmuFilamentPos === FILAMENT_POS_IN_BOWDEN) return POSITIONS.MID_BOWDEN
-        if (this.mmuFilamentPos === FILAMENT_POS_END_BOWDEN) return this.endOfBowdenPos
-        if (this.mmuFilamentPos === FILAMENT_POS_HOMED_ENTRY) return POSITIONS.EXTRUDER
-        if (this.mmuFilamentPos === FILAMENT_POS_HOMED_EXTRUDER) return POSITIONS.EXTRUDER_ENTRANCE
-        if (this.mmuFilamentPos === FILAMENT_POS_EXTRUDER_ENTRY) return POSITIONS.BEFORE_TOOLHEAD
-        if (this.mmuFilamentPos === FILAMENT_POS_HOMED_TS) return POSITIONS.TOOLHEAD
-        if (this.mmuFilamentPos === FILAMENT_POS_IN_EXTRUDER) {
-            if (this.toolheadSensor === false) return POSITIONS.BEFORE_TOOLHEAD
-
-            return POSITIONS.COOLING_TUBE
-        }
-
-        if (this.mmuFilamentPos === FILAMENT_POS_LOADED) return POSITIONS.NOZZLE_START
-
-        return POSITIONS.UNKNOWN
+        return sensor ? labels[sensor] : endstop.replace(/^.*:/, '')
     }
 
     get endOfBowdenPos() {
-        if (typeof this.toolheadSensor === 'boolean' && !this.configExtruderForceHoming) return POSITIONS.END_BOWDEN
+        if (typeof this.toolheadSensor === 'boolean' && !this.configExtruderForceHoming) return PLACES.endBowden
 
         const extruderHomingEndstops = ['none', 'collision', 'mmu_gear_touch', 'filament_compression']
-        if (extruderHomingEndstops.includes(this.configExtruderHomingEndstop)) return POSITIONS.EXTRUDER_ENTRANCE
+        if (extruderHomingEndstops.includes(this.configExtruderHomingEndstop)) return PLACES.extruderEntrance
 
-        if (this.configExtruderHomingEndstop === 'extruder') return POSITIONS.EXTRUDER
+        if (this.configExtruderHomingEndstop === 'extruder') return PLACES.extruder
 
-        return POSITIONS.END_BOWDEN
+        return PLACES.endBowden
     }
 
     get bowdenProgress() {
@@ -476,6 +474,10 @@ export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
             return capitalize(this.mmuPrintState)
         }
 
+        if (this.homingEndstops.length) {
+            return this.$t('Panels.MmuPanel.HomingTo', { sensor: this.homingSensorText }).toString()
+        }
+
         if ([ACTION_LOADING, ACTION_UNLOADING].includes(this.mmuAction)) {
             return `${this.mmuAction}: ${this.filamentPosition}mm`
         }
@@ -495,7 +497,7 @@ export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get filamentPosition() {
-        return (this.mmu?.filament_position ?? 0).toFixed(1)
+        return (this.mmu?.filament_position_live ?? this.mmu?.filament_position ?? 0).toFixed(1)
     }
 }
 </script>
