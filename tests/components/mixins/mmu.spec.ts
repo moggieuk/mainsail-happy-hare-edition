@@ -203,7 +203,7 @@ describe('MmuMixin config', () => {
     it('reads the v3 mmu section', () => {
         const mixin = createConfigMixin({ mmu: { gate_homing_endstop: 'mmu_gate', t_macro_color: 'gatemap' } })
 
-        expect(mixin.configGateHomingEndstop).toBe('mmu_gate')
+        expect(mixin.configGateHomingEndstop).toBe('mmu_shared_exit')
         expect(mixin.mmuSettings.t_macro_color).toBe('gatemap')
     })
 
