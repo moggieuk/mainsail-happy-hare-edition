@@ -1,6 +1,7 @@
 <template>
     <g>
         <circle cx="258" cy="140" r="8" stroke-width="1" :class="encoderClass" />
+        <circle v-if="seeking" cx="258" cy="140" r="12" class="sensor-seeking" />
         <path d="M257 135 L261 140 L257 145" stroke-width="2" fill="none" />
         <text x="278" y="145" :class="textClass">{{ $t('Panels.MmuPanel.Encoder') }}</text>
         <text x="345" y="145" :class="textClass" font-size="11px">{{ encoderPosText }}</text>
@@ -11,12 +12,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, Mixins, Prop } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { DIRECTION_UNKNOWN, FILAMENT_POS_START_BOWDEN } from '@/components/mixins/mmu'
 
 @Component
 export default class MmuFilamentStatusEncoder extends Mixins(BaseMixin, MmuMixin) {
+    @Prop({ default: false }) readonly seeking!: boolean
+
     get encoderClass() {
         return this.mmuEncoder?.enabled ? 'sensor-normal' : 'sensor-disabled'
     }
@@ -52,6 +55,12 @@ text {
 
 .text-disabled {
     opacity: 0.5;
+}
+
+.sensor-seeking {
+    fill: none;
+    stroke-width: 2;
+    stroke-dasharray: 3, 2;
 }
 
 .sensor-disabled {

@@ -1,6 +1,7 @@
 <template>
     <g v-if="hasSensor">
         <circle cx="258" :cy="yPosition" r="8" stroke-width="1" :class="circleClass" />
+        <circle v-if="seeking" cx="258" :cy="yPosition" r="12" class="sensor-seeking" />
         <text x="278" :y="yPosition + 5" :class="textClass">{{ sensorText }}</text>
         <transition name="fade">
             <text v-if="homedTo" x="219.5" :y="yPosition + 5" font-weight="bold">H</text>
@@ -24,6 +25,7 @@ export default class MmuFilamentStatusSensor extends Mixins(BaseMixin, MmuMixin)
     @Prop({ required: true }) readonly sensorText!: string
     @Prop({ required: true }) readonly yPosition!: number
     @Prop({ default: false }) readonly outsideZone!: boolean
+    @Prop({ default: false }) readonly seeking!: boolean
 
     get hasSensor() {
         return this.hasMmuSensor(this.sensorName)
@@ -66,6 +68,12 @@ text {
 
 .text-disabled {
     opacity: 0.5;
+}
+
+.sensor-seeking {
+    fill: none;
+    stroke-width: 2;
+    stroke-dasharray: 3, 2;
 }
 
 .sensor-triggered {
