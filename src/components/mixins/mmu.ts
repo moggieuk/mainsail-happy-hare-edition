@@ -202,11 +202,11 @@ export default class MmuMixin extends Mixins(BaseMixin) {
     }
 
     get mmuServo() {
-        return this.mmu?.servo ?? 'Unknown'
+        return this.mmu?.selector?.servo ?? this.mmu?.servo ?? 'Unknown'
     }
 
     get mmuGrip() {
-        return this.mmu?.grip ?? 'Unknown'
+        return this.mmu?.selector?.grip ?? this.mmu?.grip ?? 'Unknown'
     }
 
     get mmuEspoolers() {

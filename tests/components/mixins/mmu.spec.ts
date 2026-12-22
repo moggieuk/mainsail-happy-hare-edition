@@ -220,3 +220,26 @@ describe('MmuMixin config', () => {
         expect(mixin.configGateHomingEndstop).toBe('mmu_exit')
     })
 })
+
+describe('MmuMixin selector', () => {
+    it('reads servo and grip from the v4 selector status', () => {
+        const mixin = createMixin({ selector: { servo: 'Down', grip: 'Gripped' } })
+
+        expect(mixin.mmuServo).toBe('Down')
+        expect(mixin.mmuGrip).toBe('Gripped')
+    })
+
+    it('falls back to the v3 servo and grip', () => {
+        const mixin = createMixin({ servo: 'Up', grip: 'Released' })
+
+        expect(mixin.mmuServo).toBe('Up')
+        expect(mixin.mmuGrip).toBe('Released')
+    })
+
+    it('returns Unknown for a selector without servo or grip', () => {
+        const mixin = createMixin({ selector: {} })
+
+        expect(mixin.mmuServo).toBe('Unknown')
+        expect(mixin.mmuGrip).toBe('Unknown')
+    })
+})
