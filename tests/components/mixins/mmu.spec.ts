@@ -4,17 +4,20 @@ import MmuMixin, {
     FILAMENT_POS_UNLOADED,
     GATE_AVAILABLE,
     GATE_EMPTY,
+    SENSOR_ENTRY,
+    SENSOR_EXIT,
+    SENSOR_SHARED_EXIT,
     TOOL_GATE_BYPASS,
 } from '@/components/mixins/mmu'
 
 const spools = [{ id: 5, filament: { color_hex: '0000FF' } }]
 
-const createMixin = (mmu: Record<string, unknown>) => {
+const createMixin = (mmu: Record<string, unknown>, mmuSettings: Record<string, unknown> = {}) => {
     const mixin = new MmuMixin()
 
     Object.defineProperty(mixin, '$store', {
         value: {
-            state: { printer: { mmu } },
+            state: { printer: { mmu, configfile: { settings: { mmu: mmuSettings } } } },
             getters: {
                 'server/spoolman/getSpool': (id: number) => spools.find((spool) => spool.id === id) ?? null,
             },
@@ -241,5 +244,52 @@ describe('MmuMixin selector', () => {
 
         expect(mixin.mmuServo).toBe('Unknown')
         expect(mixin.mmuGrip).toBe('Unknown')
+    })
+})
+
+describe('MmuMixin sensor names', () => {
+    it('reads the Happy Hare v4 gate sensors', () => {
+        const mixin = createMixin({ sensors: { mmu_entry: true, mmu_exit: false, mmu_shared_exit: null } })
+
+        expect(mixin.hasMmuSensor(SENSOR_ENTRY)).toBe(true)
+        expect(mixin.getMmuSensor(SENSOR_ENTRY)).toBe(true)
+        expect(mixin.getMmuSensor(SENSOR_EXIT)).toBe(false)
+        expect(mixin.hasMmuSensor(SENSOR_SHARED_EXIT)).toBe(true)
+        expect(mixin.getMmuSensor(SENSOR_SHARED_EXIT)).toBeNull()
+    })
+
+    it('falls back to the Happy Hare v3 gate sensors', () => {
+        const mixin = createMixin({ sensors: { mmu_pre_gate: true, mmu_gear: false, mmu_gate: null } })
+
+        expect(mixin.hasMmuSensor(SENSOR_ENTRY)).toBe(true)
+        expect(mixin.getMmuSensor(SENSOR_ENTRY)).toBe(true)
+        expect(mixin.getMmuSensor(SENSOR_EXIT)).toBe(false)
+        expect(mixin.hasMmuSensor(SENSOR_SHARED_EXIT)).toBe(true)
+        expect(mixin.getMmuSensor(SENSOR_SHARED_EXIT)).toBeNull()
+    })
+
+    it('prefers the v4 name, when both are present', () => {
+        const mixin = createMixin({ sensors: { mmu_entry: true, mmu_pre_gate: false } })
+
+        expect(mixin.getMmuSensor(SENSOR_ENTRY)).toBe(true)
+    })
+
+    it('has no gate sensor, when neither name is present', () => {
+        const mixin = createMixin({ sensors: { extruder: true } })
+
+        expect(mixin.hasMmuSensor(SENSOR_EXIT)).toBe(false)
+        expect(mixin.getMmuSensor(SENSOR_EXIT)).toBeUndefined()
+        expect(createMixin({}).hasMmuSensor(SENSOR_EXIT)).toBe(false)
+    })
+
+    it.each([
+        ['mmu_gate', SENSOR_SHARED_EXIT],
+        ['mmu_gear', SENSOR_EXIT],
+        ['mmu_shared_exit', SENSOR_SHARED_EXIT],
+        ['mmu_exit', SENSOR_EXIT],
+        ['encoder', 'encoder'],
+        ['extruder', 'extruder'],
+    ])('reads gate_homing_endstop %s as %s', (endstop, expected) => {
+        expect(createMixin({}, { gate_homing_endstop: endstop }).configGateHomingEndstop).toBe(expected)
     })
 })
