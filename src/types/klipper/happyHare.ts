@@ -129,6 +129,7 @@ export interface MmuStatus {
         min_headroom: number
     }
     espooler?: MmuEspoolerState[]
+    config_changes?: Record<string, Record<string, unknown>>
 }
 
 /** Status of the `mmu_machine` object, the units are available as `unit_<index>` */
