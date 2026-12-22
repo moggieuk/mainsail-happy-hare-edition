@@ -107,6 +107,9 @@ export interface MmuStatus {
     espooler_active: MmuEspoolerState
     drying_state: MmuDryingState[]
     sensors: {
+        mmu_entry?: boolean
+        mmu_exit?: boolean
+        mmu_shared_exit?: boolean
         mmu_pre_gate?: boolean
         mmu_gear?: boolean
         mmu_gate?: boolean

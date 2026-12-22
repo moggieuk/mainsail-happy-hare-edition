@@ -12,6 +12,7 @@ import type {
 } from '@/types/klipper/happyHare'
 import type { SpoolmanSpool } from '@/types/spoolman'
 
+type MmuSensorName = keyof MmuStatus['sensors']
 type MmuUnitGateMenuDisabled = boolean | ((gate: number) => boolean)
 type MmuUnitGateMenuAction = { kind: 'gcode'; command: string } | { kind: 'call'; fn: (gate: number) => void }
 
@@ -66,6 +67,26 @@ export const FILAMENT_POS_EXTRUDER_ENTRY = 7 // Past extruder gear entry
 export const FILAMENT_POS_HOMED_TS = 8 // Homed at toolhead sensor
 export const FILAMENT_POS_IN_EXTRUDER = 9 // In extruder past toolhead sensor
 export const FILAMENT_POS_LOADED = 10 // Homed to nozzle
+
+export const SENSOR_ENTRY = 'mmu_entry'
+export const SENSOR_EXIT = 'mmu_exit'
+export const SENSOR_SHARED_EXIT = 'mmu_shared_exit'
+
+// Happy Hare v3 names for the v4 gate sensors and gate homing endstops
+const V3_SENSOR_NAMES: Partial<Record<MmuSensorName, MmuSensorName>> = {
+    [SENSOR_ENTRY]: 'mmu_pre_gate',
+    [SENSOR_EXIT]: 'mmu_gear',
+    [SENSOR_SHARED_EXIT]: 'mmu_gate',
+}
+
+function presentSensorName(sensors: MmuStatus['sensors'] | undefined, sensorName: MmuSensorName) {
+    if (sensors === undefined) return undefined
+    if (sensorName in sensors) return sensorName
+
+    const v3Name = V3_SENSOR_NAMES[sensorName]
+
+    return v3Name !== undefined && v3Name in sensors ? v3Name : undefined
+}
 
 export const DIRECTION_LOAD = 1 satisfies MmuDirection
 export const DIRECTION_UNKNOWN = 0 satisfies MmuDirection
@@ -210,8 +231,11 @@ export default class MmuMixin extends Mixins(BaseMixin) {
 
     get configGateHomingEndstop(): string {
         const endstop = this.mmuSettings?.gate_homing_endstop
+        if (typeof endstop !== 'string') return ''
 
-        return typeof endstop === 'string' ? endstop : ''
+        const v4Name = Object.entries(V3_SENSOR_NAMES).find(([, v3Name]) => v3Name === endstop)?.[0]
+
+        return v4Name ?? endstop
     }
 
     get canSend(): boolean {
@@ -289,12 +313,14 @@ export default class MmuMixin extends Mixins(BaseMixin) {
         return !!(filament.name || filament.material || filament.vendor || filament.color || filament.spoolId > 0)
     }
 
-    hasMmuSensor(sensorName: keyof MmuStatus['sensors']) {
-        return this.mmuSensors !== undefined && sensorName in this.mmuSensors
+    hasMmuSensor(sensorName: MmuSensorName) {
+        return presentSensorName(this.mmuSensors, sensorName) !== undefined
     }
 
-    getMmuSensor(sensorName: keyof MmuStatus['sensors']) {
-        return this.mmuSensors ? this.mmuSensors[sensorName] : undefined
+    getMmuSensor(sensorName: MmuSensorName) {
+        const name = presentSensorName(this.mmuSensors, sensorName)
+
+        return name === undefined ? undefined : this.mmuSensors?.[name]
     }
 
     doSend(gcode: string) {

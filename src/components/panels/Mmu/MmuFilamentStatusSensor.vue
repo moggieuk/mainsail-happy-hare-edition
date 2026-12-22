@@ -15,6 +15,8 @@ import MmuMixin, {
     FILAMENT_POS_HOMED_ENTRY,
     FILAMENT_POS_HOMED_GATE,
     FILAMENT_POS_HOMED_TS,
+    SENSOR_EXIT,
+    SENSOR_SHARED_EXIT,
 } from '@/components/mixins/mmu'
 import type { MmuStatus } from '@/types/klipper/happyHare'
 
@@ -52,7 +54,7 @@ export default class MmuFilamentStatusSensor extends Mixins(BaseMixin, MmuMixin)
         if (this.sensorName === 'extruder') return this.mmuFilamentPos === FILAMENT_POS_HOMED_ENTRY
         if (this.sensorName === 'toolhead') return this.mmuFilamentPos === FILAMENT_POS_HOMED_TS
 
-        if (!['mmu_gear', 'mmu_gate'].includes(this.sensorName)) return false
+        if (![SENSOR_EXIT, SENSOR_SHARED_EXIT].includes(this.sensorName)) return false
 
         return this.configGateHomingEndstop === this.sensorName && this.mmuFilamentPos === FILAMENT_POS_HOMED_GATE
     }
