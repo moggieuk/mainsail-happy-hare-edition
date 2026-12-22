@@ -393,38 +393,42 @@ export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
         return this.mmuFilamentPos === FILAMENT_POS_HOMED_EXTRUDER
     }
 
-    get varsFilamentRemaining(): number {
-        const remaining = this.$store.state.printer.save_variables?.variables?.mmu_state_filament_remaining
+    get filamentCutFragment(): number {
+        const fragment =
+            this.mmu?.filament_cut_fragment ??
+            this.mmu?.filament_remaining ??
+            this.$store.state.printer.save_variables?.variables?.mmu_state_filament_remaining
 
-        return typeof remaining === 'number' ? remaining : 0
+        return typeof fragment === 'number' ? fragment : 0
     }
 
-    get varsFilamentRemainingColor(): string {
-        const variables = this.$store.state.printer.save_variables?.variables
-        const color = variables?.mmu_state_filament_remaining_color
+    get filamentRemainingColor(): string {
+        if (this.mmu?.filament_remaining_color !== undefined) {
+            return this.formColorString(this.mmu.filament_remaining_color)
+        }
+
+        const color = this.$store.state.printer.save_variables?.variables?.mmu_state_filament_remaining_color
         if (typeof color !== 'string') return ''
 
         return color ? this.formColorString(color) : color
     }
 
     get upperNozzleFull(): boolean {
-        return this.mmuFilamentPos === FILAMENT_POS_LOADED || !!this.varsFilamentRemaining
+        return this.mmuFilamentPos === FILAMENT_POS_LOADED || !!this.filamentCutFragment
     }
 
     get lowerNozzleFull() {
         return (
-            this.mmuFilamentPos === FILAMENT_POS_LOADED ||
-            !!this.varsFilamentRemaining ||
-            !!this.varsFilamentRemainingColor
+            this.mmuFilamentPos === FILAMENT_POS_LOADED || !!this.filamentCutFragment || !!this.filamentRemainingColor
         )
     }
 
     get upperNozzleColor() {
-        return this.varsFilamentRemaining ? this.varsFilamentRemainingColor : 'none'
+        return this.filamentCutFragment ? this.filamentRemainingColor : 'none'
     }
 
     get lowerNozzleColor() {
-        return this.varsFilamentRemainingColor || this.currentGateColor
+        return this.filamentRemainingColor || this.currentGateColor
     }
 
     get currentGateColor() {
