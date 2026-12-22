@@ -9,12 +9,13 @@
                 :unhighlight-spools="unhighlightSpools" />
         </div>
 
-        <div class="mmu-unit-box d-flex zindex-3 pb-1 pt-2 position-relative" :class="gateClass">
+        <div class="mmu-unit-box d-flex flex-column zindex-3 pb-1 pt-2 position-relative" :class="gateClass">
             <div class="d-flex w-100 gate-contents">
                 <span class="gate-number rounded" :class="gateNumberClass">
                     {{ gateName }}
                 </span>
             </div>
+            <mmu-unit-gate-sensors v-if="showDetails" class="gate-contents" :gate-index="gateIndex" />
         </div>
         <mmu-unit-gate-menu
             v-model="contextMenu"
@@ -35,9 +36,10 @@ import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { TOOL_GATE_BYPASS } from '@/components/mixins/mmu'
 import type { MmuMachineUnit } from '@/types/klipper/happyHare'
 import MmuUnitGateMenu from '@/components/panels/Mmu/MmuUnitGateMenu.vue'
+import MmuUnitGateSensors from '@/components/panels/Mmu/MmuUnitGateSensors.vue'
 
 @Component({
-    components: { MmuUnitGateMenu },
+    components: { MmuUnitGateMenu, MmuUnitGateSensors },
 })
 export default class MmuUnitGate extends Mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly gateIndex!: number
