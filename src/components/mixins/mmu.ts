@@ -67,6 +67,9 @@ export const FILAMENT_POS_HOMED_TS = 8 // Homed at toolhead sensor
 export const FILAMENT_POS_IN_EXTRUDER = 9 // In extruder past toolhead sensor
 export const FILAMENT_POS_LOADED = 10 // Homed to nozzle
 
+export const DRIVE_EXTRUDER_SYNCED_TO_GEAR = 1
+export const DRIVE_GEAR_SYNCED_TO_EXTRUDER = 3
+
 export const DIRECTION_LOAD = 1 satisfies MmuDirection
 export const DIRECTION_UNKNOWN = 0 satisfies MmuDirection
 export const DIRECTION_UNLOAD = -1 satisfies MmuDirection
@@ -190,6 +193,21 @@ export default class MmuMixin extends Mixins(BaseMixin) {
 
     get mmuSyncDrive() {
         return this.mmu?.sync_drive ?? false
+    }
+
+    get mmuDrivesSynced() {
+        const syncMode = this.mmu?.sync_mode
+        if (syncMode === undefined) return this.mmuSyncDrive
+
+        return syncMode === DRIVE_EXTRUDER_SYNCED_TO_GEAR || syncMode === DRIVE_GEAR_SYNCED_TO_EXTRUDER
+    }
+
+    get mmuReasonForPause() {
+        return this.mmu?.reason_for_pause ?? ''
+    }
+
+    get mmuPauseHint() {
+        return this.mmu?.pause_hint ?? ''
     }
 
     get mmuSpoolmanSupport() {

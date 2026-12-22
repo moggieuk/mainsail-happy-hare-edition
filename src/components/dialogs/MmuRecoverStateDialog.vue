@@ -13,6 +13,10 @@
 
             <v-card-text>
                 <p>{{ $t('Panels.MmuPanel.MmuRecoverDialog.Intro') }}</p>
+                <v-alert v-if="mmuReasonForPause" dense text type="error">
+                    <div>{{ mmuReasonForPause }}</div>
+                    <div v-if="mmuPauseHint">{{ mmuPauseHint }}</div>
+                </v-alert>
                 <v-divider class="my-2" />
                 <settings-row
                     :title="$t('Panels.MmuPanel.MmuRecoverDialog.Tool')"
