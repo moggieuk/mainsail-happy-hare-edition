@@ -165,3 +165,19 @@ describe('MmuMixin bypass identity', () => {
         expect(createMixin({ gate: 0, active_filament: activeFilament }).hasMmuBypassFilamentIdentity).toBe(false)
     })
 })
+
+describe('MmuMixin encoder', () => {
+    it('has no encoder when Happy Hare v4 reports the encoder as null', () => {
+        expect(createMixin({ encoder: null }).hasMmuEncoder).toBe(false)
+    })
+
+    it('has no encoder when the encoder is absent', () => {
+        expect(createMixin({}).hasMmuEncoder).toBe(false)
+    })
+
+    it('has an encoder when the encoder status is reported', () => {
+        const encoder = { enabled: false, encoder_pos: 0, flow_rate: 100, detection_mode: 2 }
+
+        expect(createMixin({ encoder }).hasMmuEncoder).toBe(true)
+    })
+})
