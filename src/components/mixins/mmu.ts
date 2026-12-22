@@ -113,7 +113,7 @@ export default class MmuMixin extends Mixins(BaseMixin) {
     }
 
     get hasMmuEncoder() {
-        return 'encoder' in (this.mmu ?? {})
+        return this.mmu?.encoder != null
     }
 
     get hasFilamentProportionalSensor() {
