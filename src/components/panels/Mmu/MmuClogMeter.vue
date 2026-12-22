@@ -67,14 +67,8 @@
             {{ $t('Panels.MmuPanel.Flowrate').toUpperCase() }}
         </text>
         <text x="70" y="90" text-anchor="middle" class="small-text-color" font-size="20px">{{ encoderFlowRate }}%</text>
-        <text
-            v-if="encoderDetectionMode === 2"
-            x="70"
-            y="122"
-            text-anchor="middle"
-            class="small-text-color"
-            font-size="12px">
-            Auto
+        <text v-if="detectionStateText" x="70" y="122" text-anchor="middle" class="small-text-color" font-size="12px">
+            {{ detectionStateText }}
         </text>
         <text x="32" y="139" text-anchor="end" class="small-text-color" font-size="12px">
             {{ encoderDetectionLength }}
@@ -86,7 +80,7 @@
 <script lang="ts">
 import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
-import MmuMixin, { DIRECTION_UNKNOWN } from '@/components/mixins/mmu'
+import MmuMixin from '@/components/mixins/mmu'
 
 @Component
 export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
@@ -109,7 +103,7 @@ export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get encoderDetectionMode() {
-        return this.mmuEncoder?.detection_mode ?? DIRECTION_UNKNOWN
+        return this.mmuEncoder?.detection_mode ?? 0
     }
 
     get encoderEnabled() {
@@ -118,6 +112,14 @@ export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
 
     get encoderFlowRate() {
         return this.mmuEncoder?.flow_rate ?? 0
+    }
+
+    get detectionStateText() {
+        if (this.encoderDetectionMode === 0) return this.$t('Panels.MmuPanel.EncoderOff')
+        if (!this.encoderEnabled) return this.$t('Panels.MmuPanel.EncoderInactive')
+        if (this.encoderDetectionMode === 2) return this.$t('Panels.MmuPanel.EncoderAuto')
+
+        return null
     }
 
     get svgClasses() {
