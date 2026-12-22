@@ -309,3 +309,16 @@ describe('MmuMixin encoder', () => {
         expect(createMixin({ encoder }).hasMmuEncoder).toBe(true)
     })
 })
+
+describe('MmuMixin sync feedback', () => {
+    const sensors = { filament_tension: false, filament_compression: false }
+
+    it.each([
+        ['a Happy Hare v4 unit with a buffer', { sync_feedback_state: 'neutral', sensors }, true],
+        ['a Happy Hare v4 unit without a buffer', { sync_feedback_state: null, sensors }, false],
+        ['Happy Hare v3 with buffer sensors', { sync_feedback_state: 'disabled', sensors }, true],
+        ['Happy Hare v3 without buffer sensors', { sync_feedback_state: 'disabled', sensors: {} }, false],
+    ])('detects the buffer of %s', (_, mmu, expected) => {
+        expect(createMixin(mmu).hasSyncFeedback).toBe(expected)
+    })
+})
