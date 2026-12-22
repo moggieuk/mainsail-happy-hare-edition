@@ -794,6 +794,7 @@
             "ButtonPreload": "Preload",
             "ButtonPrintStats": "Print Stats",
             "ButtonRecover": "Recover",
+            "ButtonScanNfc": "Scan NFC",
             "ButtonSelect": "Select",
             "ButtonSyncSpoolman": "Sync Spoolman",
             "ButtonUnload": "Unload",
@@ -923,6 +924,14 @@
                 "SingleColor": "This looks like a single color print but you don't have the bypass selected on your MMU. You may want to check the chosen tool"
             },
             "Tangle": "Tangle",
+            "Td1": "TD-1",
+            "Td1ApplyColor": "Apply Measured Color",
+            "Td1AutoOff": "Stop Scan on Load",
+            "Td1AutoOn": "Scan on Every Load",
+            "Td1Disable": "Disable TD-1",
+            "Td1Enable": "Enable TD-1",
+            "Td1Measure": "Measure",
+            "Td1MeasureMovesFilament": "Measure (Moves Filament)",
             "Toolhead": "Toolhead",
             "ToolMapping": "Tool Mapping",
             "ToolTip": {
