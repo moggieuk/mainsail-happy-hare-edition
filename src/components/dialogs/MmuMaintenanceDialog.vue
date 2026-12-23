@@ -15,7 +15,7 @@
                 {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.Intro') }}
             </v-card-subtitle>
 
-            <v-card-text>
+            <v-card-text class="mmu-maintenance-dialog-body">
                 <mmu-maintenance-dialog-actions />
                 <mmu-maintenance-dialog-unit v-for="i in mmuNumUnits" :key="'unit_' + i" :unit-index="i - 1" />
                 <mmu-maintenance-dialog-leds v-for="unit in mmuLedUnits" :key="'mmuLeds_' + unit" :unit-name="unit" />
@@ -48,3 +48,20 @@ export default class MmuMaintenanceStateDialog extends Mixins(BaseMixin, MmuMixi
     }
 }
 </script>
+
+<style scoped>
+/* tighter settings rows than the settings pages use */
+.mmu-maintenance-dialog-body ::v-deep .row > .col > .row.flex-row {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.mmu-maintenance-dialog-body ::v-deep .row > .col > .row.flex-row > .col {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.mmu-maintenance-dialog-body ::v-deep .settings-row-slot {
+    min-height: 0;
+}
+</style>

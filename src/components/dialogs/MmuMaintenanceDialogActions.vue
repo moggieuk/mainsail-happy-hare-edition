@@ -55,13 +55,18 @@
         <settings-row :title="$t('Panels.MmuPanel.MmuMaintenanceDialog.MmuMotors')" dense>
             <v-row dense>
                 <v-col class="col-6">
-                    <v-btn block small :disabled="!canSend" color="secondary" @click="doSend('MMU_MOTORS_ON')">
+                    <v-btn block small :disabled="!canSend" color="secondary" @click="doSend('MMU_MOTORS_ON UNIT=ALL')">
                         <v-icon left>{{ mdiEngineOutline }}</v-icon>
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.On') }}
                     </v-btn>
                 </v-col>
                 <v-col class="col-6">
-                    <v-btn block small :disabled="!canSend" color="secondary" @click="doSend('MMU_MOTORS_OFF')">
+                    <v-btn
+                        block
+                        small
+                        :disabled="!canSend"
+                        color="secondary"
+                        @click="doSend('MMU_MOTORS_OFF UNIT=ALL')">
                         <v-icon left>{{ mdiEngineOffOutline }}</v-icon>
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.Off') }}
                     </v-btn>
@@ -69,7 +74,7 @@
             </v-row>
         </settings-row>
 
-        <v-divider class="my-6" />
+        <v-divider class="my-3" />
     </div>
 </template>
 
