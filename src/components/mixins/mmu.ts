@@ -11,6 +11,7 @@ import type {
     MmuStatus,
 } from '@/types/klipper/happyHare'
 import type { SpoolmanSpool } from '@/types/spoolman'
+import { mmuBufferName, mmuHasBuffer } from '@/plugins/mmuSyncFeedback'
 
 export type MmuSensorName = keyof MmuStatus['sensors']
 type MmuUnitGateMenuDisabled = boolean | ((gate: number) => boolean)
@@ -148,7 +149,20 @@ export default class MmuMixin extends Mixins(BaseMixin) {
     }
 
     get hasSyncFeedback(): boolean {
-        return this.hasFilamentCompressionSensor || this.hasFilamentTensionSensor || this.hasFilamentProportionalSensor
+        const hasSensors =
+            this.hasFilamentCompressionSensor || this.hasFilamentTensionSensor || this.hasFilamentProportionalSensor
+
+        return mmuHasBuffer(this.mmu?.sync_feedback_state, this.mmuUnitConfig, hasSensors)
+    }
+
+    get mmuUnitConfig(): Record<string, unknown> | undefined {
+        const unitName = this.getMmuMachineUnit(Math.max(this.mmuUnit, 0))?.name ?? ''
+
+        return this.$store.state.printer.configfile?.settings?.[`mmu_unit ${unitName}`.toLowerCase()]
+    }
+
+    get mmuBufferName(): string | undefined {
+        return mmuBufferName(this.mmuUnitConfig)
     }
 
     get mmuMachine(): MmuMachineStatus | undefined {
@@ -194,6 +208,10 @@ export default class MmuMixin extends Mixins(BaseMixin) {
 
     get mmuPrintState() {
         return this.mmu?.print_state ?? ''
+    }
+
+    get isMmuPaused() {
+        return ['pause_locked', 'paused'].includes(this.mmuPrintState)
     }
 
     get mmuSensors() {
