@@ -18,6 +18,18 @@
                 :item="item"
                 :gate-index="gateIndex"
                 @close-context-menu="closeContextMenu" />
+            <template v-if="td1MenuItems.length">
+                <v-divider class="my-2" />
+                <v-subheader class="d-block text-subtitle-2 text-center mb-0 h-auto pb-2">
+                    {{ $t('Panels.MmuPanel.GateMenu.Td1') }}
+                </v-subheader>
+                <mmu-unit-gate-menu-item
+                    v-for="item in td1MenuItems"
+                    :key="item.label"
+                    :item="item"
+                    :gate-index="gateIndex"
+                    @close-context-menu="closeContextMenu" />
+            </template>
         </v-list>
     </v-menu>
 </template>
@@ -25,10 +37,67 @@
 <script lang="ts">
 import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
-import MmuMixin, { TOOL_GATE_BYPASS, FILAMENT_POS_LOADED, MmuUnitGateContextMenuItem } from '@/components/mixins/mmu'
+import MmuMixin, {
+    TOOL_GATE_BYPASS,
+    FILAMENT_POS_LOADED,
+    FILAMENT_POS_UNLOADED,
+    GATE_EMPTY,
+    MmuUnitGateContextMenuItem,
+} from '@/components/mixins/mmu'
 import type { MmuMachineUnit } from '@/types/klipper/happyHare'
-import { mdiSwapHorizontal, mdiDownloadOutline, mdiEject, mdiAxisArrow, mdiDatabaseEdit } from '@mdi/js'
+import { mmuGateMenu, mmuTd1Menu } from '@/plugins/mmuGateMenu'
+import type { MmuGateMenuAction, MmuGateMenuEntry, MmuGateMenuStatus } from '@/plugins/mmuGateMenu'
+import {
+    mdiSwapHorizontal,
+    mdiDownloadOutline,
+    mdiEject,
+    mdiDatabaseEdit,
+    mdiDownload,
+    mdiUpload,
+    mdiCheck,
+    mdiNfc,
+    mdiEyeOutline,
+    mdiPalette,
+    mdiAutorenew,
+    mdiPower,
+} from '@mdi/js'
 import MmuUnitGateMenuItem from '@/components/panels/Mmu/MmuUnitGateMenuItem.vue'
+
+const MENU_ICONS: Record<MmuGateMenuAction, string> = {
+    select: mdiSwapHorizontal,
+    preload: mdiDownloadOutline,
+    load: mdiDownload,
+    unload: mdiUpload,
+    eject: mdiEject,
+    changeTool: mdiDownload,
+    checkGate: mdiCheck,
+    scanNfc: mdiNfc,
+    td1Measure: mdiEyeOutline,
+    td1MeasureMoves: mdiEyeOutline,
+    td1ApplyColor: mdiPalette,
+    td1AutoOn: mdiAutorenew,
+    td1AutoOff: mdiAutorenew,
+    td1Enable: mdiPower,
+    td1Disable: mdiPower,
+}
+
+const MENU_LABELS: Record<MmuGateMenuAction, string> = {
+    select: 'ButtonSelect',
+    preload: 'ButtonPreload',
+    load: 'ButtonLoad',
+    unload: 'ButtonUnload',
+    eject: 'ButtonEject',
+    changeTool: 'ButtonLoad',
+    checkGate: 'ButtonCheckGate',
+    scanNfc: 'GateMenu.ScanNfc',
+    td1Measure: 'GateMenu.Td1Measure',
+    td1MeasureMoves: 'GateMenu.Td1MeasureMoves',
+    td1ApplyColor: 'GateMenu.Td1ApplyColor',
+    td1AutoOn: 'GateMenu.Td1AutoOn',
+    td1AutoOff: 'GateMenu.Td1AutoOff',
+    td1Enable: 'GateMenu.Td1Enable',
+    td1Disable: 'GateMenu.Td1Disable',
+}
 
 @Component({
     components: { MmuUnitGateMenuItem },
@@ -51,63 +120,60 @@ export default class MmuUnitGateMenu extends Mixins(BaseMixin, MmuMixin) {
         return this.gateName
     }
 
-    get canCrossload() {
-        return this.mmuMachineUnit?.can_crossload ?? false
-    }
+    get menuStatus(): MmuGateMenuStatus {
+        const unit = this.mmuMachineUnit
+        const firstGate = unit?.first_gate ?? 0
+        const lastGate = firstGate + (unit?.num_gates ?? this.mmuNumGates)
 
-    get isLoaded() {
-        return this.mmuFilamentPos === FILAMENT_POS_LOADED
-    }
-
-    get isSelectedGate() {
-        return this.gateIndex === this.selectedGate
+        return {
+            gate: this.gateIndex,
+            bypass: this.gateIndex === TOOL_GATE_BYPASS,
+            selected: this.gateIndex === this.selectedGate,
+            loaded: this.mmuFilamentPos === FILAMENT_POS_LOADED,
+            unloaded: this.mmuFilamentPos === FILAMENT_POS_UNLOADED,
+            gateEmpty: this.mmu?.gate_status?.[this.gateIndex] === GATE_EMPTY,
+            canCrossload: unit?.can_crossload ?? false,
+            selectedOnSameUnit: this.selectedGate >= firstGate && this.selectedGate < lastGate,
+            hasNfcReader: !!unit?.nfc_readers?.[this.gateIndex - firstGate],
+            nfcReaderDisabled: (this.mmu?.nfc ?? []).some((nfc) => nfc.gates?.[this.gateIndex]?.enabled === false),
+            td1: this.mmu?.td1?.[this.gateIndex] ?? '',
+            hasTd1Color: !!this.mmu?.gate_td1_color?.[this.gateIndex],
+        }
     }
 
     get contextMenuItems(): MmuUnitGateContextMenuItem[] {
-        const items: MmuUnitGateContextMenuItem[] = [
-            {
-                icon: mdiSwapHorizontal,
-                label: this.$t('Panels.MmuPanel.ButtonSelect').toString(),
-                loading: '',
-                action: { kind: 'call', fn: () => this.selectGate() },
-                disabled: () => !this.canSend || this.isSelectedGate || this.printerIsPrintingOnly || this.isLoaded,
-            },
-            {
-                icon: mdiDatabaseEdit,
-                label: this.$t('Panels.MmuPanel.EditGateMap').toString(),
-                loading: '',
-                action: { kind: 'call', fn: () => this.editFilament() },
-                disabled: () => false,
-            },
-            {
-                icon: mdiDownloadOutline,
-                label: this.$t('Panels.MmuPanel.ButtonPreload').toString(),
-                loading: 'mmu_preload',
-                action: { kind: 'gcode', command: 'MMU_PRELOAD' },
-                disabled: () =>
-                    !this.canSend ||
-                    (!this.isSelectedGate && !this.canCrossload) ||
-                    (this.isSelectedGate && this.isLoaded),
-            },
-            {
-                icon: mdiEject,
-                label: this.$t('Panels.MmuPanel.ButtonEject').toString(),
-                loading: 'mmu_eject',
-                action: { kind: 'gcode', command: 'MMU_EJECT' },
-                disabled: () => !this.canSend || (this.gateIndex !== this.selectedGate && !this.canCrossload),
-            },
-            {
-                icon: mdiAxisArrow,
-                label: this.$t('Panels.MmuPanel.ButtonChangeTool').toString(),
-                loading: 'mmu_change_tool',
-                action: { kind: 'gcode', command: 'MMU_CHANGE_TOOL' },
-                disabled: () => !this.canSend || this.isSelectedGate || this.printerIsPrintingOnly,
-            },
-        ]
+        const items = mmuGateMenu(this.menuStatus).map((entry) => this.menuItem(entry))
+        if (this.gateIndex < 0) return items
 
-        if (this.gateIndex < 0) return items.slice(0, 1)
+        items.splice(1, 0, {
+            icon: mdiDatabaseEdit,
+            label: this.$t('Panels.MmuPanel.EditGateMap').toString(),
+            loading: '',
+            action: { kind: 'call', fn: () => this.editFilament() },
+            disabled: false,
+        })
 
         return items
+    }
+
+    get td1MenuItems(): MmuUnitGateContextMenuItem[] {
+        return mmuTd1Menu(this.menuStatus).map((entry) => this.menuItem(entry))
+    }
+
+    menuItem(entry: MmuGateMenuEntry): MmuUnitGateContextMenuItem {
+        const item = {
+            icon: MENU_ICONS[entry.action],
+            label: this.$t(`Panels.MmuPanel.${MENU_LABELS[entry.action]}`).toString(),
+            disabled: !this.canSend || entry.disabled,
+        }
+        if (entry.action === 'select') {
+            return { ...item, loading: '', action: { kind: 'call', fn: () => this.selectGate() } }
+        }
+
+        // the loading state is shared with the MMU controls, which name it after the command
+        const loading = entry.command.split(' ')[0].toLowerCase()
+
+        return { ...item, loading, action: { kind: 'gcode', command: entry.command } }
     }
 
     closeContextMenu() {

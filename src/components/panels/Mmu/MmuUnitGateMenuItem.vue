@@ -1,5 +1,5 @@
 <template>
-    <v-list-item>
+    <v-list-item style="min-height: 32px">
         <v-btn small class="w-100" :disabled="isDisabled" :loading="isLoading" @click="runMenuItem">
             <v-icon left>{{ item.icon }}</v-icon>
             {{ item.label }}
@@ -39,7 +39,7 @@ export default class MmuUnitGateMenuItem extends Mixins(BaseMixin, MmuMixin) {
         if (this.item.action.kind === 'gcode' && 'command' in this.item.action) {
             if (!this.canSend) return
 
-            const gcode = `${this.item.action.command} GATE=${this.gateIndex}`
+            const gcode = this.item.action.command
             if (this.item.loading === '') this.doSend(gcode)
             else this.doSendWithSharedLoading(gcode, this.item.loading)
             return
