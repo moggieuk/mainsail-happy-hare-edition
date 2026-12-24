@@ -311,7 +311,7 @@ export default class MmuMixin extends Mixins(BaseMixin) {
         return {
             name: this.mmu?.gate_filament_name?.[gateIndex] || null,
             material: this.mmu?.gate_material?.[gateIndex] || null,
-            vendor: null,
+            vendor: this.mmu?.gate_vendor?.[gateIndex] || null,
             color: this.mmu?.gate_color?.[gateIndex] || null,
             spoolId: spoolId > 0 ? spoolId : -1,
             temperature: this.mmu?.gate_temperature?.[gateIndex] || -1,
