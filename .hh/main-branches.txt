@@ -4,3 +4,6 @@
 # arrives through develop), and delete the branch.
 fix_hh_v4_state
 feat_hh_filament_path
+feat_hh_gate_actions
+feat_hh_unit_status
+feat_hh_vendor_logos
