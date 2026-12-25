@@ -119,7 +119,8 @@
                     </v-col>
                     <v-col>
                         <div class="text--secondary body-1"><strong>Last Error</strong></div>
-                        <div class="text--disabled body-2">{{ reasonForPause }}</div>
+                        <div class="text--disabled body-2 text-pre-line">{{ reasonForPause }}</div>
+                        <div v-if="pauseHint" class="text--secondary body-2 text-pre-line mt-1">{{ pauseHint }}</div>
                     </v-col>
                 </v-row>
             </v-card-text>
@@ -259,6 +260,10 @@ export default class MmuPanel extends Mixins(BaseMixin, MmuMixin) {
 
     get reasonForPause() {
         return this.mmu?.reason_for_pause ?? null
+    }
+
+    get pauseHint() {
+        return this.mmu?.pause_hint ?? ''
     }
 
     get fileForTtgMap() {
