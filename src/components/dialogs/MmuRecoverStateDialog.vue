@@ -13,6 +13,10 @@
 
             <v-card-text>
                 <p>{{ $t('Panels.MmuPanel.MmuRecoverDialog.Intro') }}</p>
+                <v-alert v-if="reasonForPause" type="error" text dense class="body-2 mb-2">
+                    <div class="text-pre-line">{{ reasonForPause }}</div>
+                    <div v-if="pauseHint" class="text-pre-line mt-1">{{ pauseHint }}</div>
+                </v-alert>
                 <v-divider class="my-2" />
                 <settings-row
                     :title="$t('Panels.MmuPanel.MmuRecoverDialog.Tool')"
@@ -86,6 +90,14 @@ export default class MmuRecoverStateDialog extends Mixins(BaseMixin, MmuMixin) {
     localGate = GATE_UNKNOWN
     localTool = TOOL_GATE_UNKNOWN
     localFilamentPos = FILAMENT_POS_UNKNOWN
+
+    get reasonForPause() {
+        return this.mmu?.reason_for_pause ?? ''
+    }
+
+    get pauseHint() {
+        return this.mmu?.pause_hint ?? ''
+    }
 
     get toolsList() {
         const tools = []
