@@ -1,0 +1,9 @@
+# PR branches merged into `main` by .hh/rebuild-main.sh, in this order.
+# One branch name per line. Each branches from `develop` and is the head of one
+# upstream PR. Remove a line once its PR has merged upstream (the change then
+# arrives through develop), and delete the branch.
+fix_hh_v4_state
+feat_hh_filament_path
+feat_hh_gate_actions
+feat_hh_unit_status
+feat_hh_vendor_logos
