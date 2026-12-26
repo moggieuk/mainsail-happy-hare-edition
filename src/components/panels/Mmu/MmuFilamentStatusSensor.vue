@@ -1,5 +1,6 @@
 <template>
     <g v-if="hasSensor">
+        <circle v-if="homingTo" cx="258" :cy="yPosition" r="12" class="sensor-homing" />
         <circle cx="258" :cy="yPosition" r="8" stroke-width="1" :class="circleClass" />
         <text x="278" :y="yPosition + 5" :class="textClass">{{ sensorText }}</text>
         <transition name="fade">
@@ -19,6 +20,7 @@ import MmuMixin, {
     SENSOR_SHARED_EXIT,
 } from '@/components/mixins/mmu'
 import type { MmuSensorName } from '@/components/mixins/mmu'
+import { mmuHomingSensors, mmuTipSensor } from '@/plugins/mmuFilamentTip'
 
 @Component
 export default class MmuFilamentStatusSensor extends Mixins(BaseMixin, MmuMixin) {
@@ -50,6 +52,12 @@ export default class MmuFilamentStatusSensor extends Mixins(BaseMixin, MmuMixin)
         }
     }
 
+    get homingTo() {
+        const sensor = mmuTipSensor(this.sensorName)
+
+        return sensor !== undefined && mmuHomingSensors(this.mmu?.homing).includes(sensor)
+    }
+
     get homedTo() {
         if (this.sensorName === 'extruder') return this.mmuFilamentPos === FILAMENT_POS_HOMED_ENTRY
         if (this.sensorName === 'toolhead') return this.mmuFilamentPos === FILAMENT_POS_HOMED_TS
@@ -72,6 +80,22 @@ text {
 
 .sensor-triggered {
     fill: limegreen;
+}
+
+.sensor-homing {
+    fill: none;
+    stroke-width: 2;
+    animation: sensor-homing 1s ease-in-out infinite;
+}
+
+@keyframes sensor-homing {
+    0%,
+    100% {
+        opacity: 0.2;
+    }
+    50% {
+        opacity: 1;
+    }
 }
 
 .sensor-disabled {
