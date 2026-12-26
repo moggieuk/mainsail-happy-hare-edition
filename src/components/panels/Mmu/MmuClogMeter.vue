@@ -1,5 +1,6 @@
 <template>
     <svg ref="clogMeter" viewBox="0 0 140 140" preserveAspectRatio="xMidYMid meet" :class="svgClasses">
+        <title v-if="analogTitle">{{ analogTitle }}</title>
         <g transform="rotate(120 70 70)">
             <circle
                 cx="70"
@@ -63,30 +64,32 @@
             stroke-dashoffset="0"
             stroke-dasharray="22,63" />
 
-        <text x="70" y="68" text-anchor="middle" class="small-text-color" font-size="12px">
-            {{ $t('Panels.MmuPanel.Flowrate').toUpperCase() }}
+        <text x="70" y="64" text-anchor="middle" class="small-text-color" font-size="12px">
+            {{ headingText }}
         </text>
-        <text x="70" y="90" text-anchor="middle" class="small-text-color" font-size="20px">{{ encoderFlowRate }}%</text>
+        <text x="70" y="79" text-anchor="middle" class="small-text-color" font-size="14px" font-weight="bold">
+            {{ stateText }}
+        </text>
         <text
-            v-if="encoderDetectionMode === 2"
+            v-if="encoderDetectionMode !== 0"
             x="70"
             y="122"
             text-anchor="middle"
             class="small-text-color"
             font-size="12px">
-            Auto
+            {{ detectionModeText }}
         </text>
         <text x="32" y="139" text-anchor="end" class="small-text-color" font-size="12px">
             {{ encoderDetectionLength }}
         </text>
-        <text x="106" y="139" class="small-text-color" font-size="12px">0</text>
+        <text x="106" y="139" class="small-text-color" font-size="12px">0mm</text>
     </svg>
 </template>
 
 <script lang="ts">
 import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
-import MmuMixin, { DIRECTION_UNKNOWN } from '@/components/mixins/mmu'
+import MmuMixin from '@/components/mixins/mmu'
 
 @Component
 export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
@@ -109,7 +112,32 @@ export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get encoderDetectionMode() {
-        return this.mmuEncoder?.detection_mode ?? DIRECTION_UNKNOWN
+        return this.mmu?.flowguard?.encoder_mode ?? this.mmuEncoder?.detection_mode ?? 0
+    }
+
+    get detectionModeText() {
+        const key = this.encoderDetectionMode === 2 ? 'EncoderModeAuto' : 'EncoderModeStatic'
+
+        return this.$t(`Panels.MmuPanel.FilamentStatus.${key}`)
+    }
+
+    get headingText() {
+        if (this.encoderEnabled) return this.$t('Panels.MmuPanel.Flowrate').toString().toUpperCase()
+
+        return `${this.$t('Panels.MmuPanel.Flow')}${this.$t('Panels.MmuPanel.Guard')}`.toUpperCase()
+    }
+
+    get stateText() {
+        if (this.encoderEnabled) return `${this.encoderFlowRate}%`
+
+        return this.$t('Panels.MmuPanel.FilamentStatus.Off').toString().toUpperCase()
+    }
+
+    get analogTitle() {
+        const analog = this.mmuEncoder?.analog?.value
+        if (typeof analog !== 'number') return ''
+
+        return this.$t('Panels.MmuPanel.FilamentStatus.EncoderAnalog', { value: analog.toFixed(2) }).toString()
     }
 
     get encoderEnabled() {
@@ -121,7 +149,7 @@ export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get svgClasses() {
-        return { 'disabled-clog': this.encoderDetectionMode === 0 || !this.encoderEnabled }
+        return { 'disabled-clog': this.encoderDetectionMode === 0 || (!this.encoderEnabled && !this.isMmuPaused) }
     }
 
     get headroom() {
@@ -144,6 +172,8 @@ export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get headroomArc() {
+        if (this.encoderDetectionLength === 0) return this.CIRCUMFERENCE
+
         return this.CIRCUMFERENCE * (1 - (this.encoderDesiredHeadroom / this.encoderDetectionLength) * (300 / 360))
     }
 
@@ -207,7 +237,6 @@ export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
 <style scoped>
 .disabled-clog {
     opacity: 0.5;
-    cursor: not-allowed;
 }
 .primary-color {
     stroke: var(--v-primary-lighten1, #2ca9bc);
