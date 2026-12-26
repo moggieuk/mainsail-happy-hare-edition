@@ -54,7 +54,7 @@ export interface MmuEncoderStatus {
     enabled: boolean
     encoder_pos: number
     flow_rate: number
-    /** 0 off, 1 automatic, 2 static */
+    /** 0 off, 1 static, 2 automatic */
     detection_mode: number
     desired_headroom: number
     detection_length: number
