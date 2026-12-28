@@ -15,7 +15,6 @@ import type { SpoolmanSpool } from '@/types/spoolman'
 import { mmuBufferName, mmuHasBuffer } from '@/plugins/mmuSyncFeedback'
 
 export type MmuSensorName = keyof MmuStatus['sensors']
-type MmuUnitGateMenuDisabled = boolean | ((gate: number) => boolean)
 type MmuUnitGateMenuAction = { kind: 'gcode'; command: string } | { kind: 'call'; fn: (gate: number) => void }
 
 export interface MmuGateFilament {
@@ -31,7 +30,7 @@ export interface MmuUnitGateContextMenuItem {
     icon: string
     label: string
     loading: string
-    disabled?: MmuUnitGateMenuDisabled
+    disabled?: boolean
     action: MmuUnitGateMenuAction
 }
 
@@ -347,7 +346,7 @@ export default class MmuMixin extends Mixins(BaseMixin) {
         return {
             name: this.mmu?.gate_filament_name?.[gateIndex] || null,
             material: this.mmu?.gate_material?.[gateIndex] || null,
-            vendor: null,
+            vendor: this.mmu?.gate_vendor?.[gateIndex] || null,
             color: this.mmu?.gate_color?.[gateIndex] || null,
             spoolId: spoolId > 0 ? spoolId : -1,
             temperature: this.mmu?.gate_temperature?.[gateIndex] || -1,
