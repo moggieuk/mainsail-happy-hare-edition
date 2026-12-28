@@ -41,14 +41,24 @@ jobs:
         run: npm run build
 
       - name: Zip
-        run: mv ./dist/mainsail.zip ./mainsail.zip
+        id: zip
+        # Moonraker checks release_info.json against the configured repo and uses its version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v${version}-hh.${{ github.run_number }}"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          cd ./dist
+          rm -f ./mainsail.zip
+          printf '{"project_name":"%s","project_owner":"%s","version":"%s"}' \
+            "${GITHUB_REPOSITORY#*/}" "$GITHUB_REPOSITORY_OWNER" "$tag" > release_info.json
+          echo "$tag" > .version
+          zip -qr ../mainsail.zip ./
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(node -p "require('./package.json').version")
-          tag="v${version}-hh.${{ github.run_number }}"
+          tag="${{ steps.zip.outputs.tag }}"
           {
             echo "Built from \`main\` at ${GITHUB_SHA::8}: upstream \`develop\` plus these PR branches:"
             echo
